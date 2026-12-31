@@ -176,6 +176,15 @@ else if(!hid)$('hint').textContent='Repartiu els cartrons i a ballar!'}
 /* Celebracions a l'atzar */
 let fxBag=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
+/* vidre trencat: trossos en anells al voltant del cop, que van caient a poc a poc */
+function shatter(cx,cy){const N=13,an=[...Array(N)].map((_,i)=>(i+rnd(-.3,.3))/N*6.283),
+ rad=[0,70,170,330,Math.hypot(innerWidth,innerHeight)*.55],
+ pt=rad.map((R,j)=>an.map(a=>{const q=R*(j?rnd(.75,1.2):1);return[cx+Math.cos(a)*q,cy+Math.sin(a)*q]}));
+ for(let j=0;j<4;j++)for(let i=0;i<N;i++){const k=(i+1)%N,P=[pt[j][i],pt[j+1][i],pt[j+1][k],pt[j][k]],
+  x=Math.min(...P.map(p=>p[0])),y=Math.min(...P.map(p=>p[1])),w=Math.max(...P.map(p=>p[0]))-x,h=Math.max(...P.map(p=>p[1]))-y,
+  wait=900+j*330+rnd(0,900),fall=rnd(900,1300),end=wait+fall;
+  fx(`left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:8`,[{transform:'none',opacity:1},{transform:'none',opacity:1,offset:wait/end,easing:'cubic-bezier(.5,0,1,.7)'},{transform:`translate(${rnd(-60,60)}px,${innerHeight-y+120}px) rotate(${rnd(-160,160)}deg)`,opacity:.8}],{duration:end},
+  `<svg width="${w}" height="${h}" overflow="visible"><polygon points="${P.map(p=>(p[0]-x)+','+(p[1]-y)).join(' ')}" fill="rgba(150,195,235,${rnd(.08,.3).toFixed(2)})" stroke="#6b86a8" stroke-width="1.5" stroke-linejoin="round"/></svg>`)}}
 function stopParty(){document.querySelectorAll('.fx,.conf').forEach(e=>e.remove())}
 function fx(css,frames,opt,html=''){const e=document.createElement('div');e.className='fx';e.style.cssText=css;e.innerHTML=html;document.body.append(e);
  e.animate(frames,{fill:'both',easing:'linear',...opt}).onfinish=()=>e.remove();return e}
@@ -224,7 +233,7 @@ const settle=(from)=>{const k=from-X;arc(X+k*.35,F,H*.09,onBox,'y');arc(X+k*.08,
 if(kind==='boto'){start(-R,H*.55);arc(bx,by,H*.22,onBtn,'y');arc(X-R*3,F,H*.16,onBox,'y');settle(X-R*3)}
 if(kind==='tauler'){start(B.left+R,-R);arc(B.left+B.width*.35,F,0,onBox,'y');arc(wall,H*.34,H*.1,onWall,'x');arc(X+R*2.4,F,H*.04,onBox,'y');settle(X+R*2.4)}
 if(kind==='vidre'){const big=Math.min(4,H*.62/h.width);start(B.left+B.width/2,H+R,.3);
- arc(W*.4,H*.46,H*.04,()=>{bump($('app'),0,14,.985)},'z',big);
+ arc(W*.4,H*.46,H*.04,()=>{bump($('app'),0,14,.985);shatter(W*.4,H*.46)},'z',big);
  const x0=x,y0=y;P.push({d:.3,vx:0,at:t=>[x0,y0+t*t*60,big]});y+=5.4;
  arc(bx,by,0,onBtn,'y',1);arc(X-R*2,F,H*.2,onBox,'y');settle(X-R*2)}
 if(kind==='titol'){start(W*.6,-R);arc(t2.left+t2.width/2,t2.top-R*.55,0,onTitle,'y',.7);arc(wall,H*.3,H*.02,onWall,'x',1);arc(B.left+B.width*.3,F,H*.05,onBox,'y');arc(X-R*1.6,F,H*.12,onBox,'y');settle(X-R*1.6)}
