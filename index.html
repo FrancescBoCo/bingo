@@ -247,8 +247,10 @@ focs(){for(let b=0;b<5;b++){const x=rnd(.12,.88)*innerWidth,y=rnd(.15,.55)*inner
  fx(`left:${x}px;top:0;width:8px;height:14px;border-radius:4px;background:${c}`,[{transform:`translateY(${innerHeight}px)`},{transform:`translateY(${y}px)`}],{duration:450,delay:t,easing:'ease-out',fill:'forwards'});
  for(let k=0;k<28;k++){const an=k/28*6.283,R=k%2?rnd(90,120):rnd(140,190),px=x+Math.cos(an)*R,py=y+Math.sin(an)*R;
   fx(`left:0;top:0;width:11px;height:11px;border-radius:50%;background:${k%4?c:'var(--amber-9)'}`,[{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${px}px,${py}px)`,opacity:1,offset:.45},{transform:`translate(${px}px,${py+90}px) scale(.2)`,opacity:0}],{duration:1400,delay:t+450,easing:'ease-out',fill:'forwards'}).style.opacity=0}}},
-notes(){for(let k=0;k<30;k++){const x=rnd(0,innerWidth),w=rnd(34,70);
- fx(`left:${x}px;top:0;color:${COL[k%5]}`,[0,1,2,3,4].map(i=>({transform:`translate(${i%2?30:-30}px,${innerHeight-(innerHeight+90)*i/4}px) rotate(${i%2?18:-18}deg)`})),{duration:rnd(2200,3400),delay:rnd(0,900)},
+/* les notes surten només del vídeo, com el so */
+notes(){const B=$('box').getBoundingClientRect(),cx=B.left+B.width/2,cy=B.top+B.height/2;
+ for(let k=0;k<34;k++){const w=rnd(30,62),x=cx+rnd(-.3,.3)*B.width-w/2,y=cy+rnd(-.2,.25)*B.height-w/2,dx=(x+w/2-cx)*rnd(.6,1.6)+rnd(-90,90),up=rnd(.35,.75)*innerHeight,sw=rnd(18,36)*(k%2?1:-1);
+ fx(`left:0;top:0;color:${COL[k%5]}`,[0,1,2,3,4,5].map(i=>({offset:i/5,opacity:[0,1,1,1,.8,0][i],transform:`translate(${x+dx*i/5+(i%2?sw:-sw)*(i?1:0)}px,${y-up*i/5}px) rotate(${i%2?16:-16}deg) scale(${i?Math.min(1,.5+i*.25):.2})`})),{duration:rnd(2200,3200),delay:k*55},
  `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6" cy="19" rx="4" ry="3"/><ellipse cx="17" cy="16" rx="4" ry="3"/><path d="M8 19V5l13-3v14h-2V7L10 9v10z"/></svg>`)}},
 cava(){for(const side of [0,1]){const x0=side?innerWidth:0,dir=side?-1:1;for(let k=0;k<45;k++){const w=rnd(8,24),dx=dir*rnd(.05,.55)*innerWidth,up=rnd(.35,.95)*innerHeight;
  fx(`left:${-w/2}px;top:0;width:${w}px;height:${w}px;border-radius:50%;border:2px solid var(--amber-9);background:#fff7c2aa`,[{transform:`translate(${x0}px,${innerHeight}px)`,easing:'cubic-bezier(0,.5,.5,1)'},{transform:`translate(${x0+dx*.6}px,${innerHeight-up}px)`,offset:.5,easing:'cubic-bezier(.5,0,1,.6)'},{transform:`translate(${x0+dx}px,${innerHeight+40}px)`}],{duration:rnd(1800,2600),delay:rnd(0,600)})}}}
