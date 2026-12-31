@@ -54,7 +54,8 @@ button:active{filter:brightness(.95)}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--color-panel-solid);border:1px solid var(--gray-6);border-radius:var(--radius-5);padding:var(--space-3)}
 aside h2{font-size:var(--font-size-4);text-align:center;padding-bottom:var(--space-2)}
 #board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(10,minmax(0,1fr));justify-items:center;align-items:center}
-#board .ball{width:min(5.8vh,5.4vw);height:min(5.8vh,5.4vw);font-size:min(2.2vh,2.1vw)}
+#board{container-type:size}
+#board .ball{width:min(9cqh,17cqw);height:min(9cqh,17cqw);font-size:min(3.6cqh,7cqw)}
 #board .ball:not(.lit){background:var(--gray-3);color:var(--gray-11)}#board .ball:not(.lit) b{background:transparent;color:inherit}
 #board .ball.lit b{width:68%;height:68%}#board .lit{box-shadow:0 0 0 3px var(--amber-9)}
 @media (orientation:portrait){#stage{flex-direction:column}.box{width:100%;max-width:60vh}#shown{flex:none}}
@@ -106,7 +107,7 @@ const S=[
 ["Fer un ninot de neu", "", "dSqBuXLPqf0"],
 ["La Graciosa", "Quevedo", "glHjQOVZihE"],
 ["In the Night", "Oques Grasses", "RCzT6jBcTB0"],
-["Dibuixa'm un xai", "Petit Príncep", "GQdk_qH6QEo"],
+["Dibuixa'm un xai", "Petit Príncep", "hnT__0nkibA"],
 ["Només viure", "Ginestà", "5S2Kkd1gJRY"],
 ["Vull ser la meva iaia", "La Iaia", "qealnlqGQWo"],
 ["Elefants", "Oques Grasses", "YVXaSiroAA8"],
