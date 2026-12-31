@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Bingo musical</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:ui-rounded,system-ui,sans-serif;background:#fff8ec;color:#2b2350;touch-action:manipulation}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:1.2vh;padding:max(10px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px}header h1{flex:1;font-size:clamp(20px,3.6vh,34px)}header h1 span{color:#e8407a}
+button{font:800 17px ui-rounded,system-ui,sans-serif;color:#2b2350;background:#fff;border:2px solid #eadfc8;border-radius:99px;padding:8px 16px;cursor:pointer}
+main{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;text-align:center}
+.off{opacity:0;pointer-events:none;z-index:-1}
+.box{position:relative;width:min(34vh,70vw);height:min(34vh,70vw);min-width:200px;min-height:200px;border-radius:28px;overflow:hidden;background:#2b2350}
+.box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;pointer-events:none;background:#2b2350;display:flex;align-items:center;justify-content:center}
+.disc{width:84%;height:84%;border-radius:50%;background:radial-gradient(circle,#2b2350 0 4%,#ffcc4d 5% 30%,transparent 31%),repeating-radial-gradient(circle,#111 0 3px,#333 4px 6px);display:flex;align-items:center;justify-content:center;font-size:7vh}
+.playing .disc{animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.block{position:absolute;left:0;right:0;height:30%;z-index:2}
+#hint{font-size:clamp(15px,2.4vh,22px);color:#776d99;min-height:1.3em}
+.big{font-size:clamp(20px,3vh,28px);padding:1.5vh 5vh;border:0;background:#e8407a;color:#fff;box-shadow:0 6px 0 #a92555}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #a92555}.big.y{background:#ffcc4d;color:#2b2350;box-shadow:0 6px 0 #c99415}
+.ball{--c:#e8407a;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 4%,var(--c) 34%,color-mix(in srgb,var(--c),#000 30%));display:flex;align-items:center;justify-content:center}
+.ball b{background:#fff;color:#2b2350;border-radius:50%;width:58%;height:58%;display:flex;align-items:center;justify-content:center}
+#hero{width:min(28vh,60vw);height:min(28vh,60vw);font-size:min(9vh,19vw);filter:drop-shadow(0 14px 12px #0003)}
+.go #hero{animation:roll 1.2s cubic-bezier(.3,.7,.4,1) both}
+@keyframes roll{0%{transform:translate(-70vw,-30vh) rotate(-900deg) scale(.4)}55%{transform:translate(0,3vh) rotate(0) scale(1.15,.9)}72%{transform:translate(0,-5vh) rotate(12deg)}86%{transform:translate(0,1vh) scale(1.05,.96)}100%{transform:none}}
+.go #name,.go #artist{animation:up .5s .9s both}@keyframes up{from{opacity:0;transform:translateY(20px)}}
+#name{font-size:clamp(26px,5.4vh,54px);line-height:1.05}#artist{font-size:clamp(18px,3vh,30px);color:#776d99}
+.conf{position:fixed;width:10px;height:16px;top:-20px;z-index:9;pointer-events:none;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:.8vh;justify-items:center;background:#fff;border:2px solid #eadfc8;border-radius:22px;padding:1.2vh 8px}
+#board .ball{width:min(5.6vh,8vw);height:min(5.6vh,8vw);font-size:min(2vh,3vw)}
+#board .ball:not(.lit){background:#f1ebdd;color:#b3a98f}#board .ball:not(.lit) b{background:transparent;color:inherit}
+#board .ball.lit b{width:68%;height:68%}
+#board .lit{box-shadow:0 0 0 3px #ffcc4d,0 0 12px #ffcc4d}
+dialog{margin:auto;width:min(680px,94vw);max-height:86vh;border:0;border-radius:22px;padding:18px;color:#2b2350;overflow:auto}dialog::backdrop{background:#2b235099}
+dialog li{list-style:none;display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee}dialog li span{flex:1}dialog input{width:45%;font-size:15px;padding:6px;border:1px solid #ccc;border-radius:8px}
+</style></head><body>
+<div id="app">
+<header><h1>Bingo <span>musical</span> 🎶</h1><button id="bList">Han sortit</button><button id="bLinks">Links</button><button id="bNew">Nova partida</button></header>
+<main>
+<div class="view" id="listen">
+ <div class="box" id="box"><div id="yt"></div><div class="cover"><div class="disc">❓</div></div><div class="block" style="top:0"></div><div class="block" style="bottom:0"></div></div>
+ <div id="hint"></div>
+ <div><button class="big y" id="reveal">👀 Descobrir</button> <button id="swap">No sona? Canvia</button></div>
+</div>
+<div class="view off" id="shown">
+ <div class="ball" id="hero"><b id="num"></b></div>
+ <div id="name"></div><div id="artist"></div>
+ <button class="big" id="next">🎲 Següent cançó</button>
+</div>
+</main>
+<div id="board"></div>
+</div>
+<dialog id="dlg"><h2 id="dt"></h2><ul id="dl"></ul><p style="text-align:right;margin-top:12px"><button id="close">Tanca</button></p></dialog>
+<script>
+// [títol, artista, ID de YouTube]. Per canviar un vídeo, canvia l'ID.
+const S=[
+["Tant de dia com de nit", "Alosa", "oDOild3sLkM"],
+["Massa bé", "Doctor Prats", "o1G-nLjveww"],
+["Mil ocells", "Txarango", "P6BEV5oyw3w"],
+["Soc un mico", "El Pot Petit", "nkUOQYA7FI0"],
+["Córrer pels camps", "Oques Grasses", "VL1SW2GpQmU"],
+["M'agrada el Nadal", "Dàmaris Gelabert", "897LRGk6KlI"],
+["Superestrella", "Aitana", "vz_vU53JvvI"],
+["La Morocha", "Luck Ra", "E-sSJwncEng"],
+["Nochentera", "Vicco", "1j_dSNUGU-U"],
+["All I Want for Christmas Is You", "Mariah Carey", "yXQViqx6GMY"],
+["Milionària", "Rosalía", "JNWq0bsWBrQ"],
+["Megan Foxx", "Cyril Kamer", "Zy1Z_2POTzw"],
+["Ja ha arribat la tardor", "Toni Xuclà", "-27KEan6YRQ"],
+["Lo primero", "Cyril Kamer", "4OR--0AU0JI"],
+["Torna a ser Nadal", "Macedònia", "839RHuLcwwE"],
+["Ventolà", "Serko", "xpGv9mOatXs"],
+["La pastora Caterina", "Alosa", "DWJPAFqUiIs"],
+["Bichote", "Anuel AA", "IC3pGWVqB6g"],
+["Fer un ninot de neu", "", "dSqBuXLPqf0"],
+["La Graciosa", "Quevedo", "glHjQOVZihE"],
+["In the Night", "Oques Grasses", "RCzT6jBcTB0"],
+["Dibuixa'm un xai", "Petit Príncep", "GQdk_qH6QEo"],
+["Només viure", "Ginestà", "5S2Kkd1gJRY"],
+["Vull ser la meva iaia", "La Iaia", "qealnlqGQWo"],
+["Elefants", "Oques Grasses", "YVXaSiroAA8"],
+["La dansa del vestit", "Txarango", "ouNTV8hUhik"],
+["La flaca", "Jarabe de Palo", "r2g0pM3PMNQ"],
+["Messy", "Lola Young", "mhTiOYFF0wg"],
+["Volcans", "Buhos", "uKQlPO3wY0E"],
+["A 7 centímetres", "Auxili", "wbvYXeWNzQA"],
+["Mediterrània", "La Fúmiga", "AQcRLOhO3Ng"],
+["La tabarra", "Figa Flawas", "y3J8JvjjoFY"],
+["Energia", "Doctor Prats", "AK_2bCLDf28"],
+["Baile inolvidable", "Bad Bunny", "JseJETvMtHY"],
+["Rosas", "La Oreja de Van Gogh", "jwV_3cCNapk"],
+["Ma meilleure ennemie", "Coldplay", "34O4TxvuEKE"],
+["A la voreta del foc", "Alosa", "9z4j6P18Nqg"],
+["Aquest Nadal", "Beta", "EH3HP_5wyKE"],
+["Xavier, el tècnic de so", "The Ludwig Band", "GhqYle610Eo"],
+["Menys mal que ja és Nadal", "Siderland", "g6KK3RCvVno"],
+["Ha valgut la pena", "Mama Dousha", "ZUSoMGOvEKA"],
+["Raquel Sans", "Miki Núñez i The Tyets", "9DvTN17OsWM"],
+["Compta amb mi", "Txarango", "Pj5sukEtOYg"],
+["Last Christmas", "Wham!", "E8gmARGvPlI"],
+["Cinturón blanco", "Jorge Drexler", "0EBOl9wazLQ"],
+["Papi posa-la a disc", "Mama Dousha i Dausà", "waq4exhXQck"],
+["Marieta cistellera", "Alosa", "NM_nouJZaKM"],
+["La perla", "Rosalía", "GkTWxDB21cA"],
+["Et prometo", "Ivan Herzog", "SybK5XhSuRI"],
+["Que no s'acabi", "Figa Flawas", "FHIt66-BMrE"]
+];
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=()=>{try{localStorage.setItem('bingo',JSON.stringify({done,cur}))}catch{}};
+let {done,cur}=load('bingo',{done:[],cur:null}),mine=load('bingo-links',{}),player,ready=false;
+const vid=i=>mine[i]??S[i][2];
+const COL=['#e8407a','#f28a1e','#1fa97a','#2f86d6','#8257d6'];
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,rel:0,fs:0,disablekb:1,iv_load_policy:3},
+events:{onReady:()=>{ready=true;if(cur!=null&&vid(cur))player.cueVideoById(vid(cur));render()},
+onStateChange:e=>{$('box').classList.toggle('playing',e.data===1);if(e.data===1)$('hint').textContent='Balleu i endevineu! (toca el disc per pausar)'},
+onError:()=>{$('hint').textContent='Aquest vídeo no es pot posar aquí. Prem «Canvia».'}}})};
+function play(){$('box').classList.remove('playing');
+if(!vid(cur)){player&&player.stopVideo&&player.stopVideo();$('hint').textContent='Aquesta cançó encara no té link. Prem «Canvia».';return}
+$('hint').textContent='Si no sona, toca el disc';if(ready)player.loadVideoById(vid(cur))}
+function draw(skip){const left=S.map((_,i)=>i).filter(i=>!done.includes(i)&&i!==skip&&vid(i));
+if(!left.length){$('hint').textContent='No queden cançons!';$('next').textContent='Ja han sortit totes!';return}
+cur=left[Math.random()*left.length|0];save();render();play()}
+function render(){const hid=cur!=null;$('listen').classList.toggle('off',!hid);$('shown').classList.toggle('off',hid);
+$('board').replaceChildren(...S.map((_,i)=>{const d=document.createElement('div');d.className='ball'+(done.includes(i)?' lit':'');d.style.setProperty('--c',COL[i/10|0]);d.innerHTML='<b>'+(i+1)+'</b>';return d}));
+if(!ready&&hid)$('hint').textContent='Carregant YouTube…';
+if(!hid&&done.length){const i=done.at(-1);$('hero').hidden=false;$('hero').style.setProperty('--c',COL[i/10|0]);$('num').textContent=i+1;$('name').textContent=S[i][0];$('artist').textContent=S[i][1];$('next').textContent='🎲 Següent cançó'}
+else if(!hid){$('hero').hidden=true;$('name').textContent='Tot a punt!';$('artist').textContent='Repartiu els cartrons';$('next').textContent='🎲 Primera cançó'}}
+function confetti(){for(let k=0;k<70;k++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${COL[k%5]};animation-delay:${.6+Math.random()*.6}s`;document.body.append(c);setTimeout(()=>c.remove(),3600)}}
+$('next').onclick=()=>draw();
+$('swap').onclick=()=>draw(cur);
+$('reveal').onclick=()=>{if(cur==null)return;done.push(cur);cur=null;save();render();const s=$('shown');s.classList.remove('go');void s.offsetWidth;s.classList.add('go');confetti()};
+let armed;$('bNew').onclick=e=>{const b=e.target;if(!armed){b.textContent='Segur?';armed=setTimeout(()=>{armed=0;b.textContent='Nova partida'},3000);return}
+clearTimeout(armed);armed=0;b.textContent='Nova partida';done=[];cur=null;save();player&&player.stopVideo&&player.stopVideo();$('shown').classList.remove('go');render()};
+function open(title,items){$('dt').textContent=title;$('dl').replaceChildren(...items);$('dlg').showModal()}
+function row(i,extra){const li=document.createElement('li'),s=document.createElement('span');s.textContent=(i+1)+'. '+S[i][0]+(S[i][1]?' · '+S[i][1]:'');li.append(s);if(extra)li.append(extra);return li}
+$('bList').onclick=()=>open('Han sortit ('+done.length+')',[...done].sort((a,b)=>a-b).map(i=>row(i)));
+$('bLinks').onclick=()=>open('Links de YouTube (els buits falten)',S.map((_,i)=>i).sort((a,b)=>!!vid(a)-!!vid(b)).map(i=>{const n=document.createElement('input');n.placeholder='Enganxa el link';n.value=vid(i)?'https://youtu.be/'+vid(i):'';
+n.onchange=()=>{const v=n.value.trim(),m=v.match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);if(m)mine[i]=m[1];else if(!v)mine[i]='';else{n.value='';n.placeholder='Link no vàlid';return}try{localStorage.setItem('bingo-links',JSON.stringify(mine))}catch{}};return row(i,n)}));
+$('close').onclick=()=>$('dlg').close();
+render();
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body></html>
