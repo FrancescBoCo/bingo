@@ -185,26 +185,57 @@ function shatter(cx,cy){const N=13,an=[...Array(N)].map((_,i)=>(i+rnd(-.3,.3))/N
   `<svg width="${w}" height="${h}" overflow="visible"><polygon points="${P.map(p=>(p[0]-x)+','+(p[1]-y)).join(' ')}" fill="rgba(150,195,235,${rnd(.08,.3).toFixed(2)})" stroke="#6b86a8" stroke-width="1.5" stroke-linejoin="round"/></svg>`)}}
 const hex=i=>getComputedStyle(document.documentElement).getPropertyValue(`--${['crimson','orange','teal','blue','violet'][i%5]}-9`).trim();
 /* personatge de l'escombra, dibuixat mirant cap a l'esquerra; (x,f) són els peus */
-function sweeper(c,x,f,S,t,glare,walk,brush){const u=S/100,step=walk?Math.sin(t*9):0,shake=glare?Math.sin(t*38)*.7:0,
- line=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);c.stroke()},
- dot=(a,b,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,6.283);c.fill()};
+function sweeper(c,x,f,S,t,glare,walk,brush){const u=S/112,step=walk?Math.sin(t*9):0,shake=glare?Math.sin(t*38)*.7:0,bob=walk?-Math.abs(Math.cos(t*9))*2:0,INK='#1f1a2e',
+ grad=(x0,y0,x1,y1,a,b)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g},
+ shape=(d,fill,lw=1.3)=>{const p=new Path2D(d);c.fillStyle=fill;c.fill(p);if(lw){c.strokeStyle=INK;c.lineWidth=lw;c.stroke(p)}},
+ line=(d,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke(new Path2D(d))},
+ limb=(d,w,col,hi)=>{line(d,w+2.6,INK);line(d,w,col);if(hi)line(d,w*.28,hi)},
+ oval=(a,b,rx,ry,fill,lw=1.2,rot=0)=>{c.beginPath();c.ellipse(a,b,rx,ry,rot,0,6.283);c.fillStyle=fill;c.fill();if(lw){c.strokeStyle=INK;c.lineWidth=lw;c.stroke()}};
  c.save();c.translate(x+shake*u,f);c.scale(u,u);c.lineCap=c.lineJoin='round';
- line([[-4,-32],[-7-step*9,-4]],10,'#2b3a67');line([[7,-32],[9+step*9,-4]],10,'#22305a');
- line([[-7-step*9,-3],[-14-step*9,-2]],8,'#1c2024');line([[9+step*9,-3],[2+step*9,-2]],8,'#1c2024');
- line([[2,-58],[1,-34]],27,'#3e63dd');line([[2,-52],[1,-36]],16,'#3358d4');
- /* escombra: mànec i pues */
- const hx=-52+brush/u,hy=-13;line([[10,-70],[hx,hy]],4.5,'#a0672c');
- c.fillStyle='#f2c23a';c.beginPath();c.moveTo(hx-4,hy-2);c.lineTo(hx+6,hy+4);c.lineTo(hx+2,4);c.lineTo(hx-22,4);c.closePath();c.fill();
- for(let i=0;i<6;i++)line([[hx,hy+2],[hx-20+i*4.4,4]],1.2,'#b57d08');line([[hx-5,hy-1],[hx+5,hy+5]],5,'#cf3f3f');
- line([[8,-55],[-6,-44],[-18,-47]],8,'#2f50bd');dot(-19,-47,5,'#f3bd93');line([[4,-55],[15,-58],[5,-65]],8,'#3e63dd');dot(4,-66,5,'#f3bd93');
- /* cap, gorra i cara d'enfadat */
- dot(0,-82,18,'#f3bd93');c.fillStyle='#e54666';c.beginPath();c.arc(0,-87,18,3.14,6.283);c.fill();line([[-17,-87],[-27,-85]],5,'#c33355');dot(0,-106,3,'#c33355');
+ oval(-6,3,42,4,'#00000022',0);
+ /* cames i sabates */
+ const shoe=(a,col)=>{shape(`M${a+7} -8 C${a+10} -2 ${a+9} 1 ${a+6} 1 L${a-10} 1 C${a-15} 1 ${a-13} -7 ${a-5} -7 L${a+1} -10 Z`,col);line(`M${a-12} -1.5 L${a+8} -1.5`,2,'#f4f4f6');line(`M${a-5} -6 l5 1 M${a-2} -8.5 l5 1`,.9,'#f4f4f6')};
+ limb(`M7 -34 Q${10+step*5} -20 ${9+step*10} -7`,11,'#24356b');shoe(9+step*10,'#3a3346');
+ limb(`M-4 -34 Q${-9-step*5} -20 ${-8-step*10} -7`,11,'#2f4490','#4a62b8');shoe(-8-step*10,'#4a4258');
+ c.translate(0,bob);
+ /* braç de darrere */
+ limb('M9 -60 Q21 -48 6 -56',8,'#e0a22c');
+ /* cos: samarreta de ratlles i peto */
+ shape('M-13 -64 C-6 -70 11 -70 16 -62 L17 -36 C10 -30 -8 -30 -14 -35 Z',grad(-14,0,17,0,'#ffd56b','#e8a93a'));
+ for(const y of[-62,-55,-48])line(`M-12.5 ${y} Q1 ${y+3} 15.5 ${y}`,2.4,'#d9542f');
+ shape('M-10 -53 L11 -53 L13 -47 L17 -45 L17 -35 C10 -29 -8 -29 -14 -34 L-13 -46 L-10 -48 Z',grad(-14,-53,17,-32,'#5b7fe8','#2f4db0'));
+ line('M-10 -52 L-12 -65 M11 -52 L13 -64',4.6,INK);line('M-10 -52 L-12 -65 M11 -52 L13 -64',2.6,'#4468d0');
+ oval(-8,-50,1.8,1.8,'#ffd23f',.8);oval(9,-50,1.8,1.8,'#ffd23f',.8);
+ shape('M-6 -46 L8 -46 L7 -39 Q1 -36 -5 -39 Z','#3a5ac2',1);line('M-4.5 -44 L6.5 -44',.7,'#9db4f5');line('M2 -36 L2 -31',1,INK);
+ /* escombra: mànec de fusta, lligada i pues */
+ const hx=-50+brush/u,hy=-15-bob;limb(`M10 -66 L${hx} ${hy}`,4,'#b5773a','#e0a86a');oval(10,-66,2.8,2.8,'#8a5524');
+ shape(`M${hx-5} ${hy-1} L${hx+6} ${hy+5} L${hx+4} ${4-bob} Q${hx-10} ${8-bob} ${hx-26} ${3-bob} Z`,grad(hx,hy,hx-14,4,'#ffe07a','#d99a1c'));
+ for(let i=0;i<9;i++)line(`M${hx-3+i} ${hy+2} Q${hx-12+i*2.2} ${-6-bob} ${hx-23+i*3.2} ${3.5-bob}`,.7,'#9a6a08');
+ shape(`M${hx-6} ${hy-3} L${hx+8} ${hy+4} L${hx+5} ${hy+9} L${hx-9} ${hy+2} Z`,'#d8433b',1.1);line(`M${hx-6} ${hy} L${hx+5} ${hy+6}`,.8,'#ffb3ad');
+ /* coll i cap */
+ shape('M-5 -72 L7 -72 L7 -64 Q1 -61 -5 -64 Z','#e5a57c',1);
+ c.save();c.translate(0,glare?0:Math.sin(t*9)*.6);
+ oval(17,-87,5,6.5,'#f3bd93');line('M16 -90 q4 2 0 6',1,'#c4805a');
+ shape('M-19 -88 C-20 -108 20 -110 19 -88 C20 -74 11 -66 0 -66 C-12 -66 -19 -75 -19 -88 Z',grad(-18,-100,16,-68,'#ffd6b3','#eeaa7e'));
+ shape('M13 -97 C21 -94 20 -84 17 -79 L14 -84 L12 -80 L10 -90 Z','#5a3420',1);
+ /* gorra */
+ shape('M-19 -93 C-20 -115 19 -116 20 -94 Q0 -101 -19 -93 Z',grad(0,-112,0,-94,'#ff6b81','#cc3350'));
+ shape('M-17 -94 C-30 -97 -36 -92 -34 -88 C-28 -90 -20 -89 -12 -95 Z','#b92a47');
+ line('M1 -110 Q-6 -103 -7 -97 M2 -110 Q10 -104 11 -98',.9,'#a62440');oval(1,-110,3,2.2,'#b92a47',1);
+ /* cara */
  const e=glare?0:-4;
- for(const sx of[-7,7]){dot(sx+e,-80,4.2,'#fff');dot(sx+e+(glare?0:-1),-79.5,2,'#1c2024')}
- line([[-13+e,-89],[-3+e,-83.5]],2.8,'#4a2c16');line([[13+e,-89],[3+e,-83.5]],2.8,'#4a2c16');
- c.strokeStyle='#7a2e2e';c.lineWidth=2.4;c.beginPath();c.arc(e,-68,6,3.7,5.72);c.stroke();
- dot(-12+e,-73,3.5,'#e5466655');dot(12+e,-73,3.5,'#e5466655');
- if(glare){const k=1+Math.sin(t*14)*.12;c.translate(24,-103);c.scale(k,k);for(let i=0;i<4;i++){c.rotate(1.5708);line([[3,8],[3,3],[8,3]],2.6,'#e5484d')}}
+ for(const sx of[-7,7.5]){oval(sx+e,-83,5,4.6,'#fff');oval(sx+e+(glare?0:-1.6),-82.5,2.6,2.6,'#4a2c16',0);oval(sx+e+(glare?0:-1.6),-82.5,1.4,1.4,INK,0);oval(sx+e+(glare?.9:-.7),-83.6,.8,.8,'#fff',0);
+  line(`M${sx+e-5.5} ${sx<0?-89:-84.5} L${sx+e+5.5} ${sx<0?-84.5:-89}`,1,INK)}
+ shape(`M${e-15} -94 L${e-1} -88.5 L${e-2.5} -85.5 L${e-14} -89.5 Z`,'#5a3420',.9);shape(`M${e+16} -94 L${e+2} -88.5 L${e+3.5} -85.5 L${e+15} -89.5 Z`,'#5a3420',.9);
+ line(`M${e-1} -81 Q${e-5} -75 ${e+1} -74.5`,1.3,'#b8704a');
+ if(glare){shape(`M${e-8} -68.5 Q${e} -75 ${e+9} -68.5 Q${e} -70.5 ${e-8} -68.5 Z`,'#7a2230',1.1);line(`M${e-4} -71 L${e+5} -71`,1.6,'#fff')}
+ else line(`M${e-7} -68.5 Q${e} -73.5 ${e+7} -68.5`,1.6,'#7a2230');
+ oval(e-13,-75,4,2.6,'#ee5d6c55',0);oval(e+14,-75,4,2.6,'#ee5d6c55',0);
+ c.restore();
+ /* braç del davant i mans sobre el mànec */
+ const hand=(a,b)=>{oval(a,b,5,4.4,'#f6c299',1.2,.5);line(`M${a-3} ${b-1} l5 2.6 M${a-3.6} ${b+1.6} l4.4 2.2`,.8,'#b8704a')};
+ limb('M-10 -60 Q-24 -46 -19 -43',8.5,'#f0b53c','#ffd978');hand(-19,-42);hand(2,-59);
+ if(glare){const k=1+Math.sin(t*14)*.12;c.translate(27,-106);c.scale(k,k);for(let i=0;i<4;i++){c.rotate(1.5708);line('M3 9 Q3 3 9 3',4.6,INK);line('M3 9 Q3 3 9 3',2.6,'#ff4d5e')}}
  c.restore()}
 /* dibuixa una lletra inflada amb acabat de paper d'alumini daurat o platejat */
 function foil(ch,s,gold){const el=document.createElement('canvas'),d=devicePixelRatio||1,w=s*1.15,h=s*1.2;el.width=w*d;el.height=h*d;el.w=w;el.h=h;
@@ -233,7 +264,7 @@ function fx(css,frames,opt,html=''){const e=document.createElement('div');e.clas
  e.animate(frames,{fill:'both',easing:'linear',...opt}).onfinish=()=>e.remove();return e}
 const PARTY={
 /* canons de confeti: s'escampa per tota la pàgina, s'hi queda, i algú amb cara de pomes agres l'escombra */
-confeti(){const W=innerWidth,H=innerHeight,S=Math.min(H*.42,300,W*.36),floor=H-6,
+confeti(){const W=innerWidth,H=innerHeight,S=Math.min(H*.5,380,W*.42),floor=H-6,
  C=[...Array(340)].map((_,n)=>{const side=n%2,low=Math.random()<.6,rest=low?floor-rnd(0,26):rnd(H*.08,H-40),up=H-rnd(H*.02,Math.min(rest,H*.75)),
   T=rnd(.55,.95),tx=side?W-rnd(0,W*.72):rnd(0,W*.72),vy=-Math.sqrt(2*H*2.2*up);
   return{c:hex(n),x:side?W+6:-6,y:H*.96,vx:(tx-(side?W+6:-6))*1.9,vy,rest,ph:rnd(0,6),a:rnd(0,6),w:rnd(7,11),h:rnd(11,17),t0:rnd(0,.5),on:false,off:rnd(0,S*.4),pile:Math.pow(Math.random(),2)*S*.16}});
