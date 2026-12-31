@@ -196,7 +196,11 @@ function foil(ch,s,gold){const el=document.createElement('canvas'),d=devicePixel
  c.strokeStyle='#ffffffb0';c.lineWidth=s*.028;c.strokeText(ch,-s*.022,y-s*.026);
  c.strokeStyle=gold?'#7a4e0066':'#3d455266';c.lineWidth=s*.022;c.strokeText(ch,s*.024,y+s*.03);
  c.fillStyle='#ffffff40';c.rotate(-.6);c.fillRect(-s,-s*.22,s*2,s*.09);c.fillRect(-s,s*.14,s*2,s*.035);
- return el}
+ /* punt més baix del globus, on es lliga el fil */
+ const W2=el.width,px=c.getImageData(0,0,W2,el.height).data,op=(x,y)=>px[(y*W2+x)*4+3]>200;
+ for(let yy=el.height-1;yy>0;yy--){const xs=[];for(let x=0;x<W2;x++)if(op(x,yy-Math.round(3*d)))xs.push(x);
+  if(op.length&&[...Array(W2).keys()].some(x=>op(x,yy))){const x=xs.reduce((a,b)=>Math.abs(b-W2/2)<Math.abs(a-W2/2)?b:a,xs[0]??W2/2);el.ax=x/d-w/2;el.ay=(yy-2*d)/d-h/2;break}}
+ el.knot=col[2];return el}
 /* un llenç a pantalla completa; draw rep el temps i el pas de la simulació */
 function canvas(secs,draw){const el=document.createElement('canvas'),d=devicePixelRatio||1,W=innerWidth,H=innerHeight;el.className='fx';
  el.width=W*d;el.height=H*d;el.style.cssText=`left:0;top:0;width:${W}px;height:${H}px`;document.body.append(el);const c=el.getContext('2d');c.scale(d,d);
@@ -218,24 +222,27 @@ serpentines(){const W=innerWidth,H=innerHeight,g=H*1.2,K=3.2,N=28,L=Math.max(9,H
    c.save();c.translate(q.x,q.y);c.rotate(q.ph+Math.sin(age*3+q.ph));c.scale(1,Math.cos(age*q.f+q.ph));c.fillStyle=q.c;c.fillRect(-5,-8,10,16);c.restore()}
   for(const r of S){const age=t-r.t0;if(age<0)continue;
   r.p.forEach((q,i)=>{if(age<i*.014)return;const wob=Math.sin(age*7+i*.55+r.ph)*H*.55*Math.min(1,age);
-   q.vx+=(wob+Math.sin(age*2.3+r.ph*2)*H*.9*Math.min(1,age)-K*q.vx)*dt;q.vy+=(g-K*q.vy)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+   q.vx+=(wob+Math.sin(age*2.3+r.ph*2)*H*.9*Math.min(1,age)-K*q.vx)*dt;const k2=K*(1+.45*Math.sin(age*3.3+i*.38+r.ph))*Math.min(1,age+.4);q.vy+=(g-k2*q.vy)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
    if(i){const o=r.p[i-1],dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy);if(d>L){q.x=o.x+dx/d*L;q.y=o.y+dy/d*L}}});
   c.strokeStyle=r.c;c.lineCap='round';
   /* en baixar es cargolen i van fent esses */
-  const curl=Math.min(1,Math.max(0,(age-.5)/.9))*22,at=i=>({x:r.p[i].x+Math.sin(i*.62-age*6+r.ph)*curl,y:r.p[i].y+Math.cos(i*.62-age*6+r.ph)*curl*.35});
-  for(let i=1;i<N&&age>=i*.014;i++){const a=at(i-1),b=at(i);c.lineWidth=1.5+6*Math.abs(Math.cos(i*.45+age*4+r.ph));c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}})},
+  const curl=Math.min(1,Math.max(0,(age-.5)/.9))*26,at=i=>{const f=i*.55-age*7+r.ph,f2=i*.23+age*3.1+r.ph*3,a=curl*(.35+i/N);return{x:r.p[i].x+(Math.sin(f)+.8*Math.sin(f2))*a*.8,y:r.p[i].y+(Math.cos(f)*.45+Math.sin(f2*1.7)*.4)*a}};
+  for(let i=1;i<N&&age>=i*.014;i++){const a=at(i-1),b=at(i);c.lineWidth=1.5+6*Math.abs(Math.cos(i*.45+age*4+r.ph));const z=i<N-1&&age>=(i+1)*.014?at(i+1):b,m=(p,q)=>[(p.x+q.x)/2,(p.y+q.y)/2];c.beginPath();c.moveTo(...(i>1?m(a,b):[a.x,a.y]));c.quadraticCurveTo(b.x,b.y,...m(b,z));c.stroke()}}})},
 /* globus metal·litzats en forma de lletra: pugen amb l'heli, es posen en fila i després s'envolen */
 globus(){const W=innerWidth,H=innerHeight,T='BON2027',slot=W/8.4,sz=Math.min(slot*1.4,H*.3),
  B=[...T].map((ch,i)=>({img:foil(ch,sz,i<3),x:slot*(i+(i<3?.9:1.5))+rnd(-40,40),tx:slot*(i+(i<3?.9:1.5)),y:H+sz+i*H*.07,ty:H*.4+(i%2?sz*.07:-sz*.07),vx:0,vy:-H*.3,ph:rnd(0,6),str:null}));
  canvas(8.5,(c,t,dt)=>{for(const b of B){const up=t<5.2+b.ph*.12;
    b.vx+=((b.tx-b.x)*5-b.vx*2.6+Math.sin(t*1.7+b.ph)*30)*dt;
    b.vy+=(up?(b.ty-b.y)*7-b.vy*3.2+Math.sin(t*2.3+b.ph)*40:-H*1.1-b.vy*.9)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-   const tilt=Math.max(-.25,Math.min(.25,b.vx*.002+Math.sin(t*1.4+b.ph)*.05)),kx=b.x-Math.sin(tilt)*sz*.4,ky=b.y+Math.cos(tilt)*sz*.4,L=sz*.11;
+   const tilt=Math.max(-.25,Math.min(.25,b.vx*.002+Math.sin(t*1.4+b.ph)*.05)),ax=b.img.ax,ay=b.img.ay+sz*.05,kx=b.x+Math.cos(tilt)*ax-Math.sin(tilt)*ay,ky=b.y+Math.sin(tilt)*ax+Math.cos(tilt)*ay,L=sz*.11;
    b.str||=[...Array(9)].map((_,i)=>({x:kx,y:ky+i*L,px:kx,py:ky+i*L}));
    b.str.forEach((q,i)=>{if(!i){q.x=kx;q.y=ky;return}const vx=(q.x-q.px)*.93,vy=(q.y-q.py)*.93;q.px=q.x;q.py=q.y;q.x+=vx;q.y+=vy+H*.9*dt*dt;
     const o=b.str[i-1],dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1;q.x=o.x+dx/d*L;q.y=o.y+dy/d*L});
    c.strokeStyle='#8b8d98';c.lineWidth=1.3;c.beginPath();b.str.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();
-   c.save();c.translate(b.x,b.y);c.rotate(tilt);c.drawImage(b.img,-b.img.w/2,-b.img.h/2,b.img.w,b.img.h);c.restore()}})},
+   c.save();c.translate(b.x,b.y);c.rotate(tilt);c.drawImage(b.img,-b.img.w/2,-b.img.h/2,b.img.w,b.img.h);
+   /* nus: el coll del globus i la lligada del fil */
+   const n=sz*.045,X=b.img.ax,Y=b.img.ay;c.fillStyle=b.img.knot;c.beginPath();c.moveTo(X,Y-n*.4);c.lineTo(X-n,Y+n*1.3);c.quadraticCurveTo(X,Y+n*1.8,X+n,Y+n*1.3);c.closePath();c.fill();
+   c.strokeStyle='#60646c';c.lineWidth=2.5;c.beginPath();c.moveTo(X-n*.55,Y+n*.65);c.lineTo(X+n*.55,Y+n*.65);c.stroke();c.restore()}})},
 focs(){for(let b=0;b<5;b++){const x=rnd(.12,.88)*innerWidth,y=rnd(.15,.55)*innerHeight,c=COL[b],t=b*380;
  fx(`left:${x}px;top:0;width:8px;height:14px;border-radius:4px;background:${c}`,[{transform:`translateY(${innerHeight}px)`},{transform:`translateY(${y}px)`}],{duration:450,delay:t,easing:'ease-out',fill:'forwards'});
  for(let k=0;k<28;k++){const an=k/28*6.283,R=k%2?rnd(90,120):rnd(140,190),px=x+Math.cos(an)*R,py=y+Math.sin(an)*R;
