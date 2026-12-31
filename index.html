@@ -39,24 +39,11 @@ button:active{filter:brightness(.95)}
 .ball{--c:var(--accent-9);border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 4%,var(--c) 34%,color-mix(in srgb,var(--c),#000 30%));display:flex;align-items:center;justify-content:center}
 .ball b{background:#fff;color:var(--gray-12);border-radius:50%;width:58%;height:58%;display:flex;align-items:center;justify-content:center}
 #hero{width:min(19vh,18vw);height:min(19vh,18vw);font-size:min(6vh,6vw);box-shadow:0 14px 24px -8px #0005;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.go #hero{animation:fly 1.5s cubic-bezier(.3,.6,.3,1) both;will-change:transform;position:relative;z-index:8}
-@keyframes fly{
-0%{transform:translate3d(85vw,60vh,0) rotate(1440deg) scale(.3)}
-35%{transform:translate3d(45vw,-6vh,0) rotate(720deg) scale(1.6)}
-65%{transform:translate3d(0,3vh,0) rotate(0) scale(1.2,.85)}
-78%{transform:translate3d(0,-3vh,0) rotate(14deg) scale(.95,1.06)}
-89%{transform:translate3d(0,1vh,0) rotate(-6deg) scale(1.05,.96)}
-100%{transform:none}}
-.go[data-a="drop"] #hero{animation-name:drop;animation-timing-function:linear}
-.go[data-a="roll"] #hero{animation-name:roll}
-.go[data-a="zoom"] #hero{animation-name:zoom}
-.go[data-a="spiral"] #hero{animation-name:spiral;animation-timing-function:ease-out}
-@keyframes drop{0%{transform:translate3d(0,-100vh,0) rotate(-360deg);animation-timing-function:cubic-bezier(.5,0,1,.6)}45%{transform:none;animation-timing-function:cubic-bezier(0,.5,.5,1)}62%{transform:translate3d(0,-10vh,0);animation-timing-function:cubic-bezier(.5,0,1,.5)}78%{transform:none;animation-timing-function:cubic-bezier(0,.5,.5,1)}89%{transform:translate3d(0,-3vh,0);animation-timing-function:cubic-bezier(.5,0,1,.5)}100%{transform:none}}
-@keyframes roll{0%{transform:translate3d(-90vw,0,0) rotate(-1440deg)}70%{transform:translate3d(4vw,0,0) rotate(30deg)}85%{transform:translate3d(-1.5vw,0,0) rotate(-12deg)}100%{transform:none}}
-@keyframes zoom{0%{transform:translate3d(-25vw,30vh,0) scale(0) rotate(-720deg)}55%{transform:translate3d(-25vw,30vh,0) scale(3.2) rotate(0)}70%{transform:translate3d(-25vw,30vh,0) scale(2.8) rotate(10deg)}100%{transform:none}}
-@keyframes spiral{0%{transform:translate3d(-45vw,55vh,0) scale(.2) rotate(-1080deg)}25%{transform:translate3d(-60vw,10vh,0) scale(.8) rotate(-720deg)}50%{transform:translate3d(-20vw,-8vh,0) scale(1.6) rotate(-360deg)}75%{transform:translate3d(8vw,20vh,0) scale(1.3) rotate(-90deg)}100%{transform:none}}
-.go .box{animation:show .5s ease both}@keyframes show{from{opacity:0}}
-.go #name,.go #artist{animation:up .5s 1.1s both}@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.flyer{position:fixed;left:0;top:0;z-index:9;margin:0;pointer-events:none;will-change:transform}
+#stage:not(.hid) .box{animation:show .5s ease both}@keyframes show{from{opacity:0}}
+.go #name,.go #artist{animation:up .5s both}
+.wait #name,.wait #artist{visibility:hidden;animation:none}.wait #hero{visibility:hidden}
+.wait.seen #name,.wait.seen #artist{visibility:visible}@keyframes up{from{opacity:0;transform:translateY(20px)}}
 #name{font-size:var(--font-size-8);font-weight:700;line-height:1.15}#artist{font-size:var(--font-size-5);color:var(--gray-11)}
 .conf{position:fixed;width:10px;height:16px;top:-20px;z-index:9;pointer-events:none;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--color-panel-solid);border:1px solid var(--gray-6);border-radius:var(--radius-5);padding:var(--space-3)}
@@ -77,9 +64,9 @@ dialog input{width:45%}
 .title u:nth-child(1){background:linear-gradient(100deg,var(--crimson-9),var(--orange-9));transform:rotate(-3deg)}
 .title u:nth-child(2){background:linear-gradient(100deg,var(--teal-9),var(--blue-9));transform:rotate(2deg)}
 .title u:nth-child(3){background:linear-gradient(100deg,var(--blue-9),var(--violet-9));transform:rotate(-2deg)}
-#stage{container-type:size;flex-direction:column-reverse;gap:var(--space-3)}
+#stage{container-type:size;flex-direction:column-reverse;gap:var(--space-1)}
 .box{width:min(100cqw,calc(76cqh * 16 / 9));min-width:0}
-#shown{flex:none;max-width:100%;height:21cqh;display:grid;grid-template-columns:minmax(0,auto) auto;grid-template-rows:auto auto;justify-content:center;align-content:center;column-gap:var(--space-5);row-gap:0;text-align:left}
+#shown{flex:none;max-width:100%;height:21cqh;padding-bottom:2px;display:grid;grid-template-columns:minmax(0,auto) auto;grid-template-rows:auto auto;justify-content:center;align-content:end;column-gap:var(--space-5);row-gap:0;text-align:left}
 #hero{grid-column:2;grid-row:1/span 2;width:min(20cqh,22cqw);height:min(20cqh,22cqw);font-size:min(6.5cqh,7cqw)}
 #name{grid-column:1;grid-row:1;text-align:right;align-self:end;font-size:min(var(--font-size-8),7cqh,6cqw)}#artist{grid-column:1;grid-row:2;text-align:right;align-self:start;font-size:min(var(--font-size-5),4.5cqh,4cqw)}
 .title u:nth-child(n){background:linear-gradient(90deg,var(--crimson-9),var(--orange-9),var(--teal-9),var(--blue-9),var(--violet-9),var(--crimson-9));background-size:300px 100%;animation:colors 4s linear infinite}
@@ -170,7 +157,7 @@ onError:()=>{$('hint').textContent='Aquest vídeo no es pot posar aquí. Prem «
 function play(){$('box').classList.remove('playing');
 if(!vid(cur)){player&&player.stopVideo&&player.stopVideo();$('hint').textContent='Aquesta cançó encara no té link. Prem «Canvia».';return}
 $('hint').textContent='Si no sona, toca el disc';if(ready)player.loadVideoById(vid(cur))}
-function draw(skip){$('stage').classList.remove('go');const left=S.map((_,i)=>i).filter(i=>!done.includes(i)&&i!==skip&&vid(i));
+function draw(skip){stopFly();$('stage').classList.remove('go');const left=S.map((_,i)=>i).filter(i=>!done.includes(i)&&i!==skip&&vid(i));
 if(!left.length){$('hint').textContent='No queden cançons!';$('next').textContent='Ja han sortit totes!';return}
 cur=left[Math.random()*left.length|0];save();render();play()}
 function ball(i,cls){const d=document.createElement('div');d.className='ball'+cls;d.style.setProperty('--c',COL[i/10|0]);d.innerHTML='<b>'+(i+1)+'</b>';return d}
@@ -186,10 +173,50 @@ else if(!hid)$('hint').textContent='Repartiu els cartrons i a ballar!'}
 function confetti(){for(let k=0;k<70;k++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}vw;background:${COL[k%5]};animation-delay:${.6+Math.random()*.6}s`;document.body.append(c);setTimeout(()=>c.remove(),3600)}}
 $('next').onclick=()=>draw();
 $('swap').onclick=()=>draw(cur);
-let bag=[];const nextAnim=()=>{if(!bag.length)bag=['fly','drop','roll','zoom','spiral'].sort(()=>Math.random()-.5);return bag.pop()};
-$('reveal').onclick=()=>{if(cur==null)return;done.push(cur);cur=null;save();render();const s=$('stage');s.classList.remove('go');s.dataset.a=nextAnim();void s.offsetWidth;s.classList.add('go');confetti()};
+/* La bola: paràboles amb la mateixa gravetat, gir segons la velocitat i rebots als objectes */
+let bag=[],flight=0,flyer=null;
+const nextAnim=()=>{if(!bag.length)bag=['boto','tauler','vidre','titol','rodola'].sort(()=>Math.random()-.5);return bag.pop()};
+function stopFly(){cancelAnimationFrame(flight);flyer&&flyer.remove();flyer=null;$('stage').classList.remove('wait','seen')}
+const bump=(el,x,y,sc=1)=>el&&el.animate([{translate:'0 0',scale:'1'},{translate:`${x}px ${y}px`,scale:String(sc),offset:.3},{translate:`${-x/3}px ${-y/3}px`,scale:'1',offset:.65},{translate:'0 0',scale:'1'}],{duration:340,easing:'ease-out'});
+function launch(kind){stopFly();const st=$('stage'),hero=$('hero');st.classList.add('wait');if(kind==='rodola')st.classList.add('seen');
+const h=hero.getBoundingClientRect(),R=h.width/2,W=innerWidth,H=innerHeight,X=h.left+R,F=h.top+R,
+B=$('box').getBoundingClientRect(),N=$('next').getBoundingClientRect(),A=document.querySelector('aside').getBoundingClientRect(),
+T=[...document.querySelectorAll('.title u')],t2=T[1].getBoundingClientRect(),G=H*3.6,
+bx=N.left+N.width/2,by=N.top-R,wall=A.left-R,
+onBtn=()=>bump($('next'),0,12,.93),onBox=()=>bump($('box'),0,9,.98),onWall=()=>bump(document.querySelector('aside'),14,0),
+onTitle=()=>T.forEach((u,k)=>setTimeout(()=>bump(u,0,10,.9),k*70));
+const P=[];let x,y,sc=1;
+const start=(a,b,c=1)=>{x=a;y=b;sc=c};
+/* arc fins a (x1,y1) pujant "lift" px per sobre del punt més alt */
+const arc=(x1,y1,lift,hit,side,s1=sc)=>{const top=Math.min(y,y1)-lift,u=Math.sqrt(2*(y-top)/G),d=u+Math.sqrt(2*(y1-top)/G),x0=x,y0=y,s0=sc,vx=(x1-x0)/d;
+ P.push({d,vx,hit,side,at:t=>[x0+vx*t,y0-G*u*t+G*t*t/2,s0+(s1-s0)*t/d]});x=x1;y=y1;sc=s1};
+const settle=(from)=>{const k=from-X;arc(X+k*.35,F,H*.09,onBox,'y');arc(X+k*.08,F,H*.035,onBox,'y');arc(X,F,H*.012)};
+if(kind==='boto'){start(-R,H*.55);arc(bx,by,H*.22,onBtn,'y');arc(X-R*3,F,H*.16,onBox,'y');settle(X-R*3)}
+if(kind==='tauler'){start(B.left+R,-R);arc(B.left+B.width*.35,F,0,onBox,'y');arc(wall,H*.34,H*.1,onWall,'x');arc(X+R*2.4,F,H*.04,onBox,'y');settle(X+R*2.4)}
+if(kind==='vidre'){const big=Math.min(4,H*.62/h.width);start(B.left+B.width/2,H+R,.3);
+ arc(W*.4,H*.46,H*.04,()=>{bump($('app'),0,14,.985)},'z',big);
+ const x0=x,y0=y;P.push({d:.3,vx:0,at:t=>[x0,y0+t*t*60,big]});y+=5.4;
+ arc(bx,by,0,onBtn,'y',1);arc(X-R*2,F,H*.2,onBox,'y');settle(X-R*2)}
+if(kind==='titol'){start(W*.6,-R);arc(t2.left+t2.width/2,t2.top-R*.55,0,onTitle,'y',.7);arc(wall,H*.3,H*.02,onWall,'x',1);arc(B.left+B.width*.3,F,H*.05,onBox,'y');arc(X-R*1.6,F,H*.12,onBox,'y');settle(X-R*1.6)}
+if(kind==='rodola'){start(-R,F-H*.12);arc(B.left+R,F,0,onBox,'y');
+ const x0=x,dist=X-x0,d=1.5,n=$('name').getBoundingClientRect();let hit=0;
+ P.push({d,vx:dist/d,roll:1,at:t=>{const k=t/d,px=x0+dist*(1-(1-k)*(1-k));if(!hit&&px+R>n.left){hit=1;bump($('name'),0,-22);bump($('artist'),0,-12)}return[px,F,1]}});x=X}
+const c=flyer=hero.cloneNode(true);c.removeAttribute('id');c.classList.add('flyer');
+c.style.width=c.style.height=h.width+'px';c.style.fontSize=getComputedStyle(hero).fontSize;document.body.append(c);
+/* gir = distància horitzontal / radi; es calcula l'inici perquè el número acabi dret */
+const turn=(p,t)=>p.roll?(p.at(t)[0]-p.at(0)[0])/R:p.vx*t/R*.6;
+let ang=-P.reduce((a,p)=>a+turn(p,p.d),0),i=0,t0=performance.now(),sq=null;
+const put=(px,py,s,a,now)=>{let qx=1,qy=1,dx=0,dy=0;if(sq&&now-sq.t<110){const k=Math.sin((now-sq.t)/110*Math.PI)*.22;
+ if(sq.side==='x'){qx=1-k;qy=1+k;dx=R*k*s}else if(sq.side==='y'){qx=1+k;qy=1-k;dy=R*k*s}else{qx=qy=1+k}}
+ c.style.transform=`translate3d(${px-R+dx}px,${py-R+dy}px,0) scale(${s*qx},${s*qy}) rotate(${a}rad)`};
+const step=now=>{let t=(now-t0)/1000;
+ while(i<P.length&&t>=P[i].d){const p=P[i];ang+=turn(p,p.d);t-=p.d;t0+=p.d*1000;i++;if(p.hit){p.hit();sq={t:now,side:p.side}}}
+ if(i>=P.length){stopFly();if(kind!=='rodola'){void st.offsetWidth;st.classList.add('go')}bump(hero,0,0,1.15);confetti();return}
+ const [px,py,s]=P[i].at(t);put(px,py,s,ang+turn(P[i],t),now);flight=requestAnimationFrame(step)};
+const [px,py,s]=P[0].at(0);put(px,py,s,ang,t0);flight=requestAnimationFrame(step)}
+$('reveal').onclick=()=>{if(cur==null)return;done.push(cur);cur=null;save();render();$('stage').classList.remove('go');launch(nextAnim())};
 let armed;$('bNew').onclick=e=>{const b=e.target;if(!armed){b.textContent='Segur?';armed=setTimeout(()=>{armed=0;b.textContent='Nova partida'},3000);return}
-clearTimeout(armed);armed=0;b.textContent='Nova partida';done=[];cur=null;save();player&&player.stopVideo&&player.stopVideo();$('stage').classList.remove('go');render()};
+stopFly();clearTimeout(armed);armed=0;b.textContent='Nova partida';done=[];cur=null;save();player&&player.stopVideo&&player.stopVideo();$('stage').classList.remove('go');render()};
 function open(title,items){$('dt').textContent=title;$('dl').replaceChildren(...items);$('dlg').showModal()}
 function row(i,extra){const li=document.createElement('li'),s=document.createElement('span');s.textContent=(i+1)+'. '+S[i][0]+(S[i][1]?' · '+S[i][1]:'');li.append(s);if(extra)li.append(extra);return li}
 $('bLinks').onclick=()=>open('Links de YouTube (els buits falten)',S.map((_,i)=>i).sort((a,b)=>!!vid(a)-!!vid(b)).map(i=>{const n=document.createElement('input');n.placeholder='Enganxa el link';n.value=vid(i)?'https://youtu.be/'+vid(i):'';
