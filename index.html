@@ -172,7 +172,7 @@ if(!ready&&hid)$('hint').textContent='Carregant YouTube…';
 if(!hid&&done.length){$('hero').style.setProperty('--c',COL[last/10|0]);$('num').textContent=last+1;$('name').textContent=S[last][0];$('artist').textContent=S[last][1];$('hint').textContent=''}
 else if(!hid)$('hint').textContent='Repartiu els cartrons i a ballar!'}
 /* Celebracions a l'atzar */
-let fxBag=[];
+let fxState=null,fxSkip=false;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* vidre trencat: trossos en anells al voltant del cop, que van caient a poc a poc */
 function shatter(cx,cy){const N=13,an=[...Array(N)].map((_,i)=>(i+rnd(-.3,.3))/N*6.283),
@@ -336,7 +336,14 @@ cava(){const W=innerWidth,H=innerHeight,u=Math.min(H,W*.8)/400,G=H*1.5,
     if(k.x<10||k.x>W-10){k.vx*=-.7;k.x=Math.max(10,Math.min(W-10,k.x))}if(k.y<10){k.vy=Math.abs(k.vy)*.6;k.y=10}
     c.save();c.translate(k.x,k.y);c.rotate(k.a);cork(c,u);c.restore()}}})}
 };
-function confetti(){if(!fxBag.length)fxBag=Object.keys(PARTY).sort(()=>Math.random()-.5);PARTY[fxBag.pop()]()}
+/* només algunes cançons tenen celebració (una de cada 2 a 4); la roda sencera abans de repetir */
+function confetti(){const K=Object.keys(PARTY);let st;try{st=JSON.parse(localStorage.getItem('bingo-fx'))}catch{}
+ st=st||fxState||{wait:1+(Math.random()*2|0),bag:[],last:null};fxState=st;
+ st.wait--;const go=st.wait<=0&&!fxSkip;
+ if(go){if(!st.bag.length){st.bag=[...K].sort(()=>Math.random()-.5);if(st.bag[st.bag.length-1]===st.last)st.bag.unshift(st.bag.pop())}
+  st.last=st.bag.pop();st.wait=2+(Math.random()*3|0)}
+ try{localStorage.setItem('bingo-fx',JSON.stringify(st))}catch{}
+ if(go&&PARTY[st.last])PARTY[st.last]()}
 $('next').onclick=()=>draw();
 $('swap').onclick=()=>draw(cur);
 /* La bola: paràboles amb la mateixa gravetat, gir segons la velocitat i rebots als objectes */
@@ -377,7 +384,7 @@ const put=(px,py,s,a,now)=>{let qx=1,qy=1,dx=0,dy=0;if(sq&&now-sq.t<110){const k
  c.style.transform=`translate3d(${px-R+dx}px,${py-R+dy}px,0) scale(${s*qx},${s*qy}) rotate(${a}rad)`};
 const step=now=>{let t=(now-t0)/1000;
  while(i<P.length&&t>=P[i].d){const p=P[i];ang+=turn(p,p.d);t-=p.d;t0+=p.d*1000;i++;if(p.hit){p.hit();sq={t:now,side:p.side}}}
- if(i>=P.length){stopFly();if(kind!=='rodola'){void st.offsetWidth;st.classList.add('go')}bump(hero,0,0,1.15);if(kind!=='vidre')confetti();return}
+ if(i>=P.length){stopFly();if(kind!=='rodola'){void st.offsetWidth;st.classList.add('go')}bump(hero,0,0,1.15);fxSkip=kind==='vidre';confetti();return}
  const [px,py,s]=P[i].at(t);put(px,py,s,ang+turn(P[i],t),now);flight=requestAnimationFrame(step)};
 const [px,py,s]=P[0].at(0);put(px,py,s,ang,t0);flight=requestAnimationFrame(step)}
 $('reveal').onclick=()=>{if(cur==null)return;done.push(cur);cur=null;save();render();$('stage').classList.remove('go');launch(nextAnim())};
