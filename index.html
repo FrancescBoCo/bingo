@@ -211,12 +211,19 @@ confeti(){for(let k=0;k<70;k++){const c=document.createElement('i');c.className=
 serpentines(){const W=innerWidth,H=innerHeight,g=H*1.2,K=3.2,N=28,L=Math.max(9,H/55),
  S=[...Array(16)].map((_,n)=>{const side=n%2,x=side?W+10:-10,y=H*.95,vx=(side?-1:1)*rnd(.5,2)*W,vy=-rnd(2.6,4.2)*H;
   return{c:hex(n),t0:rnd(0,.35),ph:rnd(0,6),p:[...Array(N)].map((_,i)=>({x,y,vx:vx*(1-i*.008),vy:vy*(1-i*.008)}))}});
- canvas(5.5,(c,t,dt)=>{for(const r of S){const age=t-r.t0;if(age<0)continue;
+ /* uns quants confetis que surten dels canons */
+ const C=[...Array(36)].map((_,n)=>{const side=n%2;return{c:hex(n),x:side?W+8:-8,y:H*.95,vx:(side?-1:1)*rnd(.3,2.2)*W,vy:-rnd(1.8,4.3)*H,ph:rnd(0,6),f:rnd(7,13),t0:rnd(0,.35)}});
+ canvas(6,(c,t,dt)=>{for(const q of C){const age=t-q.t0;if(age<0)continue;
+   q.vx+=(Math.sin(age*4+q.ph)*H*.8-3.2*q.vx)*dt;q.vy+=(g-3.2*q.vy)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+   c.save();c.translate(q.x,q.y);c.rotate(q.ph+Math.sin(age*3+q.ph));c.scale(1,Math.cos(age*q.f+q.ph));c.fillStyle=q.c;c.fillRect(-5,-8,10,16);c.restore()}
+  for(const r of S){const age=t-r.t0;if(age<0)continue;
   r.p.forEach((q,i)=>{if(age<i*.014)return;const wob=Math.sin(age*7+i*.55+r.ph)*H*.55*Math.min(1,age);
-   q.vx+=(wob-K*q.vx)*dt;q.vy+=(g-K*q.vy)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+   q.vx+=(wob+Math.sin(age*2.3+r.ph*2)*H*.9*Math.min(1,age)-K*q.vx)*dt;q.vy+=(g-K*q.vy)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
    if(i){const o=r.p[i-1],dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy);if(d>L){q.x=o.x+dx/d*L;q.y=o.y+dy/d*L}}});
   c.strokeStyle=r.c;c.lineCap='round';
-  for(let i=1;i<N&&age>=i*.014;i++){const a=r.p[i-1],b=r.p[i];c.lineWidth=1.5+6*Math.abs(Math.cos(i*.45+age*4+r.ph));c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}})},
+  /* en baixar es cargolen i van fent esses */
+  const curl=Math.min(1,Math.max(0,(age-.5)/.9))*22,at=i=>({x:r.p[i].x+Math.sin(i*.62-age*6+r.ph)*curl,y:r.p[i].y+Math.cos(i*.62-age*6+r.ph)*curl*.35});
+  for(let i=1;i<N&&age>=i*.014;i++){const a=at(i-1),b=at(i);c.lineWidth=1.5+6*Math.abs(Math.cos(i*.45+age*4+r.ph));c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()}}})},
 /* globus metal·litzats en forma de lletra: pugen amb l'heli, es posen en fila i després s'envolen */
 globus(){const W=innerWidth,H=innerHeight,T='BON2027',slot=W/8.4,sz=Math.min(slot*1.4,H*.3),
  B=[...T].map((ch,i)=>({img:foil(ch,sz,i<3),x:slot*(i+(i<3?.9:1.5))+rnd(-40,40),tx:slot*(i+(i<3?.9:1.5)),y:H+sz+i*H*.07,ty:H*.4+(i%2?sz*.07:-sz*.07),vx:0,vy:-H*.3,ph:rnd(0,6),str:null}));
