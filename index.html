@@ -74,6 +74,9 @@ dialog input{width:45%}
 #shown{flex:none;max-width:100%;height:21cqh;display:grid;grid-template-columns:auto minmax(0,auto);grid-template-rows:auto auto;justify-content:center;align-content:center;column-gap:var(--space-5);row-gap:0;text-align:left}
 #hero{grid-row:span 2;width:min(20cqh,22cqw);height:min(20cqh,22cqw);font-size:min(6.5cqh,7cqw)}
 #name{align-self:end;font-size:min(var(--font-size-8),7cqh,6cqw)}#artist{align-self:start;font-size:min(var(--font-size-5),4.5cqh,4cqw)}
+.title u:nth-child(n){background:linear-gradient(90deg,var(--crimson-9),var(--orange-9),var(--teal-9),var(--blue-9),var(--violet-9),var(--crimson-9));background-size:300px 100%;animation:colors 4s linear infinite}
+.title u:nth-child(2){animation-delay:-2.8s}.title u:nth-child(3){animation-delay:-1.4s}
+@keyframes colors{to{background-position:300px 0}}
 </style></head><body>
 <form id="gate"><div><svg class="ic" aria-hidden="true" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M5 4.63601C5 3.76031 5.24219 3.1054 5.64323 2.67357C6.03934 2.24705 6.64582 1.9783 7.5014 1.9783C8.35745 1.9783 8.96306 2.24652 9.35823 2.67208C9.75838 3.10299 10 3.75708 10 4.63325V5.99999H5V4.63601ZM4 5.99999V4.63601C4 3.58148 4.29339 2.65754 4.91049 1.99307C5.53252 1.32329 6.42675 0.978302 7.5014 0.978302C8.57583 0.978302 9.46952 1.32233 10.091 1.99162C10.7076 2.65557 11 3.57896 11 4.63325V5.99999H12C12.5523 5.99999 13 6.44771 13 6.99999V13C13 13.5523 12.5523 14 12 14H3C2.44772 14 2 13.5523 2 13V6.99999C2 6.44771 2.44772 5.99999 3 5.99999H4ZM3 6.99999H12V13H3V6.99999Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg><h2>Bingo musical 2027</h2><input id="pw" type="password" aria-label="Contrasenya" placeholder="Contrasenya" autocapitalize="off" autocorrect="off"><button class="solid big">Entrar</button><div id="err" role="alert"></div></div></form>
 <div id="app" inert>
