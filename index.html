@@ -25,13 +25,12 @@ button:active{filter:brightness(.95)}
 #cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,32vw,420px);grid-template-rows:minmax(0,1fr);gap:var(--space-4)}
 #left{display:flex;flex-direction:column;min-height:0;gap:var(--space-2);text-align:center}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:var(--space-5)}
-.box{position:relative;flex:none;width:min(38vw,70vh);aspect-ratio:16/9;min-width:260px;border-radius:var(--radius-5);overflow:hidden;background:var(--gray-12);box-shadow:var(--shadow-4)}
+.box{position:relative;flex:none;width:min(38vw,70vh);aspect-ratio:16/9;min-width:260px;border-radius:var(--radius-5);overflow:hidden;background:var(--color-background)}
 .box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .cover{position:absolute;inset:0;pointer-events:none;background:var(--color-background);display:flex;align-items:center;justify-content:center}
 .disc{height:90%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--accent-9) 0 30%,transparent 31%),repeating-radial-gradient(circle,#111 0 3px,#333 4px 6px);display:flex;align-items:center;justify-content:center;font-size:8vh;color:var(--accent-contrast)}
 .playing .disc{animation:spin 3s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .block{position:absolute;left:0;right:0;height:30%;z-index:2}
-.hid .box{background:var(--color-background);box-shadow:none}
 #stage:not(.hid) .cover,#stage:not(.hid) .block{display:none}
 #shown{flex:1;min-width:0;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:var(--space-2)}
 .hid #shown{display:none}
@@ -39,10 +38,17 @@ button:active{filter:brightness(.95)}
 #btns{display:flex;justify-content:center;gap:var(--space-3)}
 .ball{--c:var(--accent-9);border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 4%,var(--c) 34%,color-mix(in srgb,var(--c),#000 30%));display:flex;align-items:center;justify-content:center}
 .ball b{background:#fff;color:var(--gray-12);border-radius:50%;width:58%;height:58%;display:flex;align-items:center;justify-content:center}
-#hero{width:min(19vh,18vw);height:min(19vh,18vw);font-size:min(6vh,6vw);filter:drop-shadow(0 14px 12px #0003)}
-.go #hero{animation:roll 1.2s cubic-bezier(.3,.7,.4,1) both}
-@keyframes roll{0%{transform:translate(-70vw,-30vh) rotate(-900deg) scale(.4)}55%{transform:translate(0,3vh) rotate(0) scale(1.15,.9)}72%{transform:translate(0,-5vh) rotate(12deg)}86%{transform:translate(0,1vh) scale(1.05,.96)}100%{transform:none}}
-.go #name,.go #artist{animation:up .5s .9s both}@keyframes up{from{opacity:0;transform:translateY(20px)}}
+#hero{width:min(19vh,18vw);height:min(19vh,18vw);font-size:min(6vh,6vw);box-shadow:0 14px 24px -8px #0005;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.go #hero{animation:drop 1.4s linear both;will-change:transform}
+@keyframes drop{
+0%{transform:translate3d(0,-100vh,0) rotate(-360deg);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+45%{transform:translate3d(0,0,0) rotate(0);animation-timing-function:cubic-bezier(0,.5,.5,1)}
+62%{transform:translate3d(0,-9vh,0);animation-timing-function:cubic-bezier(.5,0,1,.5)}
+78%{transform:translate3d(0,0,0);animation-timing-function:cubic-bezier(0,.5,.5,1)}
+88%{transform:translate3d(0,-2.5vh,0);animation-timing-function:cubic-bezier(.5,0,1,.5)}
+100%{transform:translate3d(0,0,0)}}
+.go .box{animation:show .5s ease both}@keyframes show{from{opacity:0}}
+.go #name,.go #artist{animation:up .5s .8s both}@keyframes up{from{opacity:0;transform:translateY(20px)}}
 #name{font-size:var(--font-size-8);font-weight:700;line-height:1.15}#artist{font-size:var(--font-size-5);color:var(--gray-11)}
 .conf{position:fixed;width:10px;height:16px;top:-20px;z-index:9;pointer-events:none;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--color-panel-solid);border:1px solid var(--gray-6);border-radius:var(--radius-5);padding:var(--space-3)}
