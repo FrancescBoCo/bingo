@@ -273,7 +273,7 @@ const put=(px,py,s,a,now)=>{let qx=1,qy=1,dx=0,dy=0;if(sq&&now-sq.t<110){const k
  c.style.transform=`translate3d(${px-R+dx}px,${py-R+dy}px,0) scale(${s*qx},${s*qy}) rotate(${a}rad)`};
 const step=now=>{let t=(now-t0)/1000;
  while(i<P.length&&t>=P[i].d){const p=P[i];ang+=turn(p,p.d);t-=p.d;t0+=p.d*1000;i++;if(p.hit){p.hit();sq={t:now,side:p.side}}}
- if(i>=P.length){stopFly();if(kind!=='rodola'){void st.offsetWidth;st.classList.add('go')}bump(hero,0,0,1.15);confetti();return}
+ if(i>=P.length){stopFly();if(kind!=='rodola'){void st.offsetWidth;st.classList.add('go')}bump(hero,0,0,1.15);if(kind!=='vidre')confetti();return}
  const [px,py,s]=P[i].at(t);put(px,py,s,ang+turn(P[i],t),now);flight=requestAnimationFrame(step)};
 const [px,py,s]=P[0].at(0);put(px,py,s,ang,t0);flight=requestAnimationFrame(step)}
 $('reveal').onclick=()=>{if(cur==null)return;done.push(cur);cur=null;save();render();$('stage').classList.remove('go');launch(nextAnim())};
