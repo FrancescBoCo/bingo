@@ -186,9 +186,42 @@ function shatter(cx,cy){const N=13,an=[...Array(N)].map((_,i)=>(i+rnd(-.3,.3))/N
 const hex=i=>getComputedStyle(document.documentElement).getPropertyValue(`--${['crimson','orange','teal','blue','violet'][i%5]}-9`).trim();
 /* personatge amb aspirador (il·lustració pròpia), emmirallat perquè avanci cap a l'esquerra */
 const PERSONA=new Image();PERSONA.src='personatge.webp';
-function sweeper(c,x,f,h,t,walk){const w=h*2/3,hop=walk?Math.abs(Math.sin(t*8))*h*.025:0,tilt=walk?Math.sin(t*8)*.025:Math.sin(t*5)*.012;
+/* la il·lustració es posa sobre una malla i es deforma per parts: cap, cama, faldilla, tors i aspirador (coordenades sobre 1024x1536) */
+let rig;
+function makeRig(){const cv=document.createElement('canvas'),PAD=.08,NX=40,NY=60;cv.width=700;cv.height=1050;const gl=cv.getContext('webgl');if(!gl)return null;
+ const sh=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec2 p,q;varying vec2 v;void main(){v=q;vec2 n=(p+${PAD})/${1+2*PAD};gl_Position=vec4(n.x*2.-1.,1.-n.y*2.,0,1);}`));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D s;varying vec2 v;void main(){gl_FragColor=texture2D(s,v);}'));
+ gl.linkProgram(pr);gl.useProgram(pr);
+ const uv=[],idx=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++)uv.push(i/NX,j/NY);
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i,b=a+NX+1;idx.push(a,a+1,b,a+1,b+1,b)}
+ const pos=new Float32Array(uv),attr=(name,data,use)=>{const buf=gl.createBuffer(),l=gl.getAttribLocation(pr,name);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,use);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);return buf};
+ attr('q',new Float32Array(uv),gl.STATIC_DRAW);const pbuf=attr('p',pos,gl.DYNAMIC_DRAW);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,PERSONA);
+ for(const [k,v] of [['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE'],['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR']])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);
+ const ss=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)},
+  turn=(x,y,px,py,ang)=>[px+(x-px)*Math.cos(ang)-(y-py)*Math.sin(ang),py+(x-px)*Math.sin(ang)+(y-py)*Math.cos(ang)];
+ return{cv,PAD,pose(t,m){const beat=t*8;
+  for(let k=0;k<uv.length;k+=2){const X=uv[k]*1024,Y=uv[k+1]*1536;let x=X,y=Y;
+   /* cama enlaire: puntada des del genoll */
+   let w=ss(370,240,X)*ss(880,975,Y)*ss(1270,1200,Y);if(w)[x,y]=turn(x,y,390,1010,Math.sin(beat)*.3*m*w);
+   /* cap i perruca: balanceig des del coll */
+   w=ss(400,300,Y)*ss(690,580,X);if(w)[x,y]=turn(x,y,430,300,Math.sin(beat*.5)*.11*w);
+   /* faldilla amb vol */
+   w=ss(640,900,Y)*ss(1020,945,Y)*ss(620,520,X);x+=Math.sin(beat-Y*.012+X*.008)*30*m*w;y+=Math.cos(beat*2+X*.02)*12*m*w;
+   /* malucs i tors, amb els peus quiets */
+   w=ss(1350,650,Y)*ss(640,520,X);x+=Math.sin(beat*.5)*16*w;y+=Math.abs(Math.sin(beat))*10*m*w*ss(900,300,Y);
+   /* aspirador endavant i enrere */
+   w=ss(480,660,X)*ss(560,900,Y);x+=Math.sin(beat)*34*m*w;
+   pos[k]=x/1024;pos[k+1]=y/1536}
+  gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,pos);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)}}}
+function sweeper(c,x,f,h,t,walk){const w=h*2/3,hop=walk?Math.abs(Math.sin(t*8))*h*.022:0,tilt=walk?Math.sin(t*8)*.02:0;
+ if(!PERSONA.complete||!PERSONA.naturalWidth)return;if(rig===undefined)rig=makeRig();
  c.save();c.fillStyle='#0000001c';c.beginPath();c.ellipse(x,f,w*.42,h*.018,0,0,6.283);c.fill();
- c.translate(x,f-hop);c.rotate(tilt);c.scale(-1,1);if(PERSONA.complete&&PERSONA.naturalWidth)c.drawImage(PERSONA,-w/2,-h*.99,w,h);c.restore()}
+ c.translate(x,f-hop);c.rotate(tilt);c.scale(-1,1);
+ if(rig){rig.pose(t,walk?1:.45);const p=rig.PAD;c.drawImage(rig.cv,-w/2-w*p,-h*.99-h*p,w*(1+2*p),h*(1+2*p))}else c.drawImage(PERSONA,-w/2,-h*.99,w,h);
+ c.restore()}
 /* dibuixa una lletra inflada amb acabat de paper d'alumini daurat o platejat */
 function foil(ch,s,gold){const el=document.createElement('canvas'),d=devicePixelRatio||1,w=s*1.15,h=s*1.2;el.width=w*d;el.height=h*d;el.w=w;el.h=h;
  const c=el.getContext('2d');c.scale(d,d);c.translate(w/2,h/2);c.textAlign='center';c.textBaseline='middle';c.lineJoin=c.lineCap='round';
