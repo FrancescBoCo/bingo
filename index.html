@@ -185,12 +185,13 @@ function shatter(cx,cy){const N=13,an=[...Array(N)].map((_,i)=>(i+rnd(-.3,.3))/N
   `<svg width="${w}" height="${h}" overflow="visible"><polygon points="${P.map(p=>(p[0]-x)+','+(p[1]-y)).join(' ')}" fill="rgba(150,195,235,${rnd(.08,.3).toFixed(2)})" stroke="#6b86a8" stroke-width="1.5" stroke-linejoin="round"/></svg>`)}}
 const hex=i=>getComputedStyle(document.documentElement).getPropertyValue(`--${['crimson','orange','teal','blue','violet'][i%5]}-9`).trim();
 /* personatge amb aspirador (il·lustració pròpia), emmirallat perquè avanci cap a l'esquerra */
-const PERSONA=new Image();PERSONA.src='personatge.webp';
+/* capes retallades de la il·lustració: el cos i l'aspirador; el tub i la mànega es dibuixen entre tots dos */
+const PERSONA=new Image();PERSONA.src='cos.webp';const ASPI=new Image();ASPI.src='aspirador.webp';
 /* la il·lustració es posa sobre una malla i es deforma per parts: cap, cama, faldilla, tors i aspirador (coordenades sobre 1024x1536) */
 let rig;
-function makeRig(){const cv=document.createElement('canvas'),PAD=.08,NX=40,NY=60;cv.width=700;cv.height=1050;const gl=cv.getContext('webgl');if(!gl)return null;
+function makeRig(){const cv=document.createElement('canvas'),PAD=.5,NX=40,NY=60;cv.width=1100;cv.height=1650;const gl=cv.getContext('webgl');if(!gl)return null;
  const sh=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
- gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec2 p,q;varying vec2 v;void main(){v=q;vec2 n=(p+${PAD})/${1+2*PAD};gl_Position=vec4(n.x*2.-1.,1.-n.y*2.,0,1);}`));
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec2 p,q;varying vec2 v;void main(){v=q;vec2 n=(p+${PAD.toFixed(3)})/${(1+2*PAD).toFixed(3)};gl_Position=vec4(n.x*2.-1.,1.-n.y*2.,0,1);}`));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D s;varying vec2 v;void main(){gl_FragColor=texture2D(s,v);}'));
  gl.linkProgram(pr);gl.useProgram(pr);
  const uv=[],idx=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++)uv.push(i/NX,j/NY);
@@ -202,25 +203,34 @@ function makeRig(){const cv=document.createElement('canvas'),PAD=.08,NX=40,NY=60
  for(const [k,v] of [['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE'],['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR']])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]);
  const ss=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)},
   turn=(x,y,px,py,ang)=>[px+(x-px)*Math.cos(ang)-(y-py)*Math.sin(ang),py+(x-px)*Math.sin(ang)+(y-py)*Math.cos(ang)];
- return{cv,PAD,pose(t,m){const beat=t*8;
-  for(let k=0;k<uv.length;k+=2){const X=uv[k]*1024,Y=uv[k+1]*1536;let x=X,y=Y;
-   /* cama enlaire: puntada des del genoll */
-   let w=ss(370,240,X)*ss(880,975,Y)*ss(1270,1200,Y);if(w)[x,y]=turn(x,y,390,1010,Math.sin(beat)*.3*m*w);
-   /* cap i perruca: balanceig des del coll */
-   w=ss(400,300,Y)*ss(690,580,X);if(w)[x,y]=turn(x,y,430,300,Math.sin(beat*.5)*.11*w);
-   /* faldilla amb vol */
-   w=ss(640,900,Y)*ss(1020,945,Y)*ss(620,520,X);x+=Math.sin(beat-Y*.012+X*.008)*30*m*w;y+=Math.cos(beat*2+X*.02)*12*m*w;
-   /* malucs i tors, amb els peus quiets */
-   w=ss(1350,650,Y)*ss(640,520,X);x+=Math.sin(beat*.5)*16*w;y+=Math.abs(Math.sin(beat))*10*m*w*ss(900,300,Y);
-   /* aspirador endavant i enrere */
-   w=ss(480,660,X)*ss(560,900,Y);x+=Math.sin(beat)*34*m*w;
-   pos[k]=x/1024;pos[k+1]=y/1536}
+ /* on va a parar cada punt del dibuix: c = ajupit traient cul, s = passa endavant */
+ function move(X,Y,t,c,s,idle){let x=X,y=Y;const sw=Math.sin(Math.PI*s);
+   let w=ss(1000,780,Y)*ss(820,720,X);if(w)[x,y]=turn(x,y,390,900,.24*c*w);
+   const leg=ss(1400,950,Y);y+=85*c*leg;
+   x-=90*c*ss(620,860,Y)*ss(1250,930,Y)*ss(620,460,X);
+   x+=40*c*ss(960,1120,Y)*ss(1340,1150,Y);
+   w=ss(660,900,Y)*ss(1030,945,Y);x+=(-28*c*ss(600,480,X)+Math.sin(t*9-Y*.012)*20*(sw+idle)*ss(600,480,X))*w;
+   w=ss(370,240,X)*ss(880,975,Y)*ss(1270,1200,Y);if(w)[x,y]=turn(x,y,390,1010,(.55*sw+.1*Math.sin(t*8)*idle)*w);
+   w=ss(1150,1350,Y)*ss(480,420,X)*ss(170,230,X);x+=55*sw*w;y-=60*sw*w;
+   w=ss(400,300,Y)*ss(690,580,X);if(w)[x,y]=turn(x,y,x-X+430,y-Y+300,Math.sin(t*4)*.06*w);
+   return[x,y]}
+ return{cv,PAD,move,pose(t,o){const{c=0,s=0,idle=0}=o;
+  for(let k=0;k<uv.length;k+=2){const[x,y]=move(uv[k]*1024,uv[k+1]*1536,t,c,s,idle);pos[k]=x/1024;pos[k+1]=y/1536}
   gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,pos);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)}}}
-function sweeper(c,x,f,h,t,walk){const w=h*2/3,hop=walk?Math.abs(Math.sin(t*8))*h*.022:0,tilt=walk?Math.sin(t*8)*.02:0;
- if(!PERSONA.complete||!PERSONA.naturalWidth)return;if(rig===undefined)rig=makeRig();
+function sweeper(c,x,f,h,t,o){const w=h*2/3,hop=(o.walk?Math.abs(Math.sin(t*8))*.022:Math.sin(Math.PI*(o.s||0))*.045)*h,v=o.v||0;
+ if(!PERSONA.complete||!PERSONA.naturalWidth||!ASPI.naturalWidth)return;if(rig===undefined)rig=makeRig();
+ const grip=(X,Y)=>rig?rig.move(X,Y,t,o.c||0,o.s||0,o.idle||0):[X,Y],lift=hop/h*1536;
  c.save();c.fillStyle='#0000001c';c.beginPath();c.ellipse(x,f,w*.42,h*.018,0,0,6.283);c.fill();
- c.translate(x,f-hop);c.rotate(tilt);c.scale(-1,1);
- if(rig){rig.pose(t,walk?1:.45);const p=rig.PAD;c.drawImage(rig.cv,-w/2-w*p,-h*.99-h*p,w*(1+2*p),h*(1+2*p))}else c.drawImage(PERSONA,-w/2,-h*.99,w,h);
+ /* a partir d'aquí es treballa amb les coordenades del dibuix (1024x1536), emmirallat */
+ c.translate(x,f);c.scale(-w/1024,h/1536);c.translate(-512,-1521);c.lineCap='round';
+ const[ax,ay]=grip(603,862),[bx,by]=grip(645,660),
+  stroke=(path,list)=>{for(const[col,lw,dash]of list){c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();path();c.stroke()}c.setLineDash([])};
+ stroke(()=>{c.moveTo(bx,by-lift);c.bezierCurveTo(bx+210,by-lift+20,805+v*.7,930,713+v,1112)},[['#17171b',56],['#55555e',46],['#2a2a31',46,[9,13]],['#8a8a94',8,[9,13]]]);
+ c.drawImage(ASPI,v,0,1024,1536);
+ stroke(()=>{c.moveTo(ax,ay-lift);c.lineTo(684+v,1112)},[['#24242a',40],['#aeb2ba',31],['#eef0f5',9]]);
+ stroke(()=>{c.moveTo(ax,ay-lift);c.lineTo(ax+(684+v-ax)*.12,ay-lift+(1112-ay+lift)*.12)},[['#17171b',52],['#44444c',40]]);
+ c.translate(0,-lift);
+ if(rig){rig.pose(t,o);const p=rig.PAD;c.drawImage(rig.cv,-1024*p,-1536*p,1024*(1+2*p),1536*(1+2*p))}else c.drawImage(PERSONA,0,0,1024,1536);
  c.restore()}
 /* dibuixa una lletra inflada amb acabat de paper d'alumini daurat o platejat */
 function foil(ch,s,gold){const el=document.createElement('canvas'),d=devicePixelRatio||1,w=s*1.15,h=s*1.2;el.width=w*d;el.height=h*d;el.w=w;el.h=h;
@@ -271,20 +281,23 @@ confeti(){const W=innerWidth,H=innerHeight,floor=H-6,
  heap=[],C=[...Array(750)].map((_,n)=>{const side=n%2,up=H-rnd(H*.02,H*.75),
   T=rnd(.55,.95),tx=side?W-rnd(0,W*.75):rnd(0,W*.75),vy=-Math.sqrt(2*H*2.2*up);
   return{c:hex(n),x:side?W+6:-6,y:H*.96,vx:(tx-(side?W+6:-6))*1.9,vy,ph:rnd(0,6),a:rnd(0,6),w:rnd(7,11),h:rnd(11,17),t0:rnd(0,.5),on:false,off:rnd(0,S*.4),pile:Math.pow(Math.random(),2)*S*.16}});
- canvas(10,(c,t,dt)=>{
-  /* el personatge entra, fa una pausa i aspira cap a l'esquerra */
-  const h=Math.min(H*.68,W*.75),w=h*2/3,come=Math.min(1,Math.max(0,(t-2.9)/.9)),go=Math.max(0,(t-4.7)/4.4),
-   cx=W+w*.6-come*w*.95-Math.min(1,go)*(W+w*.85),bx=cx-h*.204+(go>0?Math.sin(t*10)*h*.012:0);
+ const h=Math.min(H*.68,W*.75),w=h*2/3,D=w*.38,T=.85,N=Math.ceil((W+w*.7)/D);
+ canvas(4.3+N*T+1,(c,t,dt)=>{
+  /* entra, i repeteix: avança l'aspirador, s'ajup, fa la passa */
+  const come=Math.min(1,Math.max(0,(t-2.9)/.9)),x0=W+w*.6-come*w*.95,go=Math.max(0,(t-4.3)/T),n=Math.min(N,Math.floor(go)),p=n<N?go-n:0,
+   E=(a,b)=>{const k=Math.max(0,Math.min(1,(p-a)/(b-a)));return k*k*(3-2*k)},eA=E(0,.34),eB=E(.34,.62),eC=E(.66,1),
+   cx=x0-D*(n+eC),bx=x0-h*.204-D*(n+eA),
+   pose={walk:come<1,idle:go<=0?1:0,a:eA,c:eB*(1-eC),s:p>.66?eC:0,v:(eA-eC)*D/w*1024};
   for(const q of C){if(t<q.t0)continue;
    if(q.gone)continue;
    /* l'aspirador xucla el que té a la vora i tot el que ha deixat enrere */
-   if(go>0&&q.x>=bx-h*.09){const k=Math.min(1,dt*11);q.on=true;q.x+=(bx-q.x)*k;q.y+=(floor-8-q.y)*k;q.a+=dt*14;if(Math.hypot(bx-q.x,floor-8-q.y)<14){q.gone=true;continue}}
+   if(go>0&&q.x>=bx-h*.06){const k=Math.min(1,dt*11);q.on=true;q.x+=(bx-q.x)*k;q.y+=(floor-8-q.y)*k;q.a+=dt*14;if(Math.hypot(bx-q.x,floor-8-q.y)<14){q.gone=true;continue}}
    else if(!q.on){q.vx-=q.vx*2.4*dt;q.vy+=(H*2.2-q.vy*(q.vy>0?7:.35))*dt;q.x+=(q.vx+(q.vy>0?Math.sin(t*5+q.ph)*60:0))*dt;q.y+=q.vy*dt;q.a+=dt*5;
     /* tot acaba a baix i es va amuntegant */
     const k=Math.max(0,Math.min(Math.floor(W/16),Math.floor(q.x/16))),top=floor-(heap[k]||0);
     if(q.vy>0&&q.y>=top){q.x=Math.max(4,Math.min(W-4,q.x));q.y=top+rnd(-3,3);q.on=true;heap[k]=(heap[k]||0)+3.2}}
    c.save();c.translate(q.x,q.y);c.rotate(q.a);c.scale(1,q.on?.8:Math.cos(t*9+q.ph));c.fillStyle=q.c;c.fillRect(-q.w/2,-q.h/2,q.w,q.h);c.restore()}
-  if(t>2.9&&go<1)sweeper(c,cx,floor,h,t,come<1||go>0)})},
+  if(t>2.9&&go<N)sweeper(c,cx,floor,h,t,pose)})},
 /* serpentines: llançades des de les cantonades; gravetat, fregament amb l'aire i cintes que arrosseguen */
 serpentines(){const W=innerWidth,H=innerHeight,g=H*1.2,K=3.2,N=28,L=Math.max(9,H/55),
  S=[...Array(16)].map((_,n)=>{const side=n%2,x=side?W+10:-10,y=H*.95,vx=(side?-1:1)*rnd(.5,2)*W,vy=-rnd(2.6,4.2)*H;
