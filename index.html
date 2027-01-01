@@ -57,9 +57,27 @@ dialog{margin:auto;width:min(680px,94vw);max-height:86vh;border:0;border-radius:
 dialog li{list-style:none;display:flex;gap:var(--space-2);align-items:center;padding:var(--space-2) 0;border-bottom:1px solid var(--gray-6)}dialog li span{flex:1}
 input{font:inherit;min-height:40px;padding:0 var(--space-3);border:1px solid var(--gray-7);border-radius:var(--radius-4);background:var(--color-background);color:inherit}
 dialog input{width:45%}
-#gate{position:fixed;inset:0;z-index:20;background:var(--gray-2);display:flex;align-items:center;justify-content:center;padding:var(--space-4)}
-#gate>div{display:flex;flex-direction:column;gap:var(--space-4);width:min(360px,100%);padding:var(--space-6);background:var(--color-panel-solid);border-radius:var(--radius-5);box-shadow:var(--shadow-4);text-align:center}
-#gate h2{font-size:var(--font-size-6)}#gate .ic{font-size:32px;margin:0 auto;color:var(--accent-11)}#err{color:var(--crimson-9);font-size:var(--font-size-2)}
+#setup{position:fixed;inset:0;z-index:20;background:var(--gray-2);display:flex;overflow:auto;padding:var(--space-3)}
+#form{margin:auto;display:flex;flex-direction:column;gap:var(--space-3);width:min(600px,100%);padding:var(--space-5);background:var(--color-panel-solid);border:1px solid var(--gray-6);border-radius:var(--radius-5);box-shadow:var(--shadow-4)}
+#form .title{display:flex;justify-content:center;gap:var(--space-2);font-size:var(--font-size-6)}
+fieldset{border:0;display:flex;flex-direction:column;gap:var(--space-2)}legend{font-weight:700;font-size:var(--font-size-2);padding-bottom:var(--space-1)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-1);background:var(--gray-3);padding:var(--space-1);border-radius:var(--radius-5)}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:var(--radius-4);cursor:pointer;font-weight:500}
+.seg input,#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg label:has(:checked){background:var(--color-panel-solid);color:var(--accent-11);box-shadow:0 1px 4px #0002}
+.seg label:has(:focus-visible),#pick:has(:focus-visible){outline:2px solid var(--accent-8)}
+#form input#pw{width:100%}
+#pick{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px dashed var(--accent-8);border-radius:var(--radius-4);color:var(--accent-11);cursor:pointer;padding:var(--space-2);text-align:center}
+.small{font-size:var(--font-size-2);color:var(--gray-11)}a{color:var(--accent-11)}
+#fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--space-2)}
+#fxs label{display:flex;align-items:center;gap:var(--space-2);min-height:40px;padding:0 var(--space-3);border:1px solid var(--gray-6);border-radius:var(--radius-4);cursor:pointer;font-size:var(--font-size-2)}
+#fxs label:has(:checked){border-color:var(--accent-8);background:var(--accent-2)}
+#fxs input{width:18px;height:18px;min-height:0;accent-color:var(--accent-9)}
+#err{color:var(--crimson-9);font-size:var(--font-size-2);text-align:center}#err:empty{display:none}
+#go{display:flex;flex-wrap:wrap;gap:var(--space-2)}#go button{flex:1}
+#board.c100{grid-template-columns:repeat(10,1fr)}#board.c100 .ball{width:min(9cqh,9cqw);height:min(9cqh,9cqw);font-size:min(3.4cqh,3.6cqw)}
+#app.n100 #cols{grid-template-columns:minmax(0,1fr) clamp(300px,39vw,500px)}
+@media (max-width:700px){#app.n100 #cols{grid-template-columns:minmax(0,1fr) 300px}}
 .title u{text-decoration:none;color:#fff;font-weight:900;line-height:1.3;padding:2px var(--space-3);border-radius:var(--radius-5);display:inline-block}
 .title u:nth-child(1){background:linear-gradient(100deg,var(--crimson-9),var(--orange-9));transform:rotate(-3deg)}
 .title u:nth-child(2){background:linear-gradient(100deg,var(--teal-9),var(--blue-9));transform:rotate(2deg)}
@@ -74,9 +92,19 @@ dialog input{width:45%}
 @keyframes colors{to{background-position:300px 0}}
 .fx{position:fixed;z-index:9;pointer-events:none}
 </style></head><body>
-<form id="gate"><div><svg class="ic" aria-hidden="true" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M5 4.63601C5 3.76031 5.24219 3.1054 5.64323 2.67357C6.03934 2.24705 6.64582 1.9783 7.5014 1.9783C8.35745 1.9783 8.96306 2.24652 9.35823 2.67208C9.75838 3.10299 10 3.75708 10 4.63325V5.99999H5V4.63601ZM4 5.99999V4.63601C4 3.58148 4.29339 2.65754 4.91049 1.99307C5.53252 1.32329 6.42675 0.978302 7.5014 0.978302C8.57583 0.978302 9.46952 1.32233 10.091 1.99162C10.7076 2.65557 11 3.57896 11 4.63325V5.99999H12C12.5523 5.99999 13 6.44771 13 6.99999V13C13 13.5523 12.5523 14 12 14H3C2.44772 14 2 13.5523 2 13V6.99999C2 6.44771 2.44772 5.99999 3 5.99999H4ZM3 6.99999H12V13H3V6.99999Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg><h2>Bingo musical 2027</h2><input id="pw" type="password" aria-label="Contrasenya" placeholder="Contrasenya" autocapitalize="off" autocorrect="off"><button class="solid big">Entrar</button><div id="err" role="alert"></div></div></form>
+<div id="setup"><form id="form" novalidate>
+<h2 class="title"><u>Bingo</u> <u>musical</u> <u>2027</u></h2>
+<fieldset><legend>Quantes cançons?</legend><div class="seg"><label><input type="radio" name="n" value="50" checked>50 cançons</label><label><input type="radio" name="n" value="100">100 cançons</label></div></fieldset>
+<fieldset><legend>Quin bingo?</legend><div class="seg"><label><input type="radio" name="src" value="codi" checked>Tinc un codi</label><label><input type="radio" name="src" value="excel">Importa un Excel</label></div>
+<div id="byCode"><input id="pw" type="password" placeholder="Codi del bingo" aria-label="Codi del bingo" autocomplete="off" autocapitalize="off" autocorrect="off"></div>
+<div id="byXls" hidden><label id="pick"><input id="file" type="file" accept=".xlsx,.csv"><span id="fname">Tria un fitxer .xlsx o .csv</span></label>
+<p class="small">Columnes: cançó, artista i link de YouTube. <a href="plantilla.xlsx" download>Baixa la plantilla</a></p></div></fieldset>
+<fieldset><legend>Quines celebracions vols?</legend><div id="fxs"></div></fieldset>
+<p id="err" role="alert"></p>
+<div id="go"><button class="solid big" id="start">Comença</button><button type="button" class="solid big" id="keep" hidden></button><button type="button" class="big" id="fresh" hidden>Comença de zero</button><button type="button" class="big" id="back" hidden>Torna</button></div>
+</form></div>
 <div id="app" inert>
-<header><h1 class="title"><u>Bingo</u> <u>musical</u> <u>2027</u></h1><button id="bLinks"><svg class="ic" aria-hidden="true" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M8.51194 3.00541C9.18829 2.54594 10.0435 2.53694 10.6788 2.95419C10.8231 3.04893 10.9771 3.1993 11.389 3.61119C11.8009 4.02307 11.9513 4.17714 12.046 4.32141C12.4633 4.95675 12.4543 5.81192 11.9948 6.48827C11.8899 6.64264 11.7276 6.80811 11.3006 7.23511L10.6819 7.85383C10.4867 8.04909 10.4867 8.36567 10.6819 8.56093C10.8772 8.7562 11.1938 8.7562 11.389 8.56093L12.0077 7.94221L12.0507 7.89929C12.4203 7.52976 12.6568 7.2933 12.822 7.0502C13.4972 6.05623 13.5321 4.76252 12.8819 3.77248C12.7233 3.53102 12.4922 3.30001 12.1408 2.94871L12.0961 2.90408L12.0515 2.85942C11.7002 2.508 11.4692 2.27689 11.2277 2.11832C10.2377 1.46813 8.94398 1.50299 7.95001 2.17822C7.70691 2.34336 7.47044 2.57991 7.1009 2.94955L7.058 2.99247L6.43928 3.61119C6.24401 3.80645 6.24401 4.12303 6.43928 4.31829C6.63454 4.51355 6.95112 4.51355 7.14638 4.31829L7.7651 3.69957C8.1921 3.27257 8.35757 3.11027 8.51194 3.00541ZM4.31796 7.14672C4.51322 6.95146 4.51322 6.63487 4.31796 6.43961C4.12269 6.24435 3.80611 6.24435 3.61085 6.43961L2.99213 7.05833L2.94922 7.10124C2.57957 7.47077 2.34303 7.70724 2.17788 7.95035C1.50265 8.94432 1.4678 10.238 2.11799 11.2281C2.27656 11.4695 2.50766 11.7005 2.8591 12.0518L2.90374 12.0965L2.94837 12.1411C3.29967 12.4925 3.53068 12.7237 3.77214 12.8822C4.76219 13.5324 6.05589 13.4976 7.04986 12.8223C7.29296 12.6572 7.52943 12.4206 7.89896 12.051L7.89897 12.051L7.94188 12.0081L8.5606 11.3894C8.75586 11.1941 8.75586 10.8775 8.5606 10.6823C8.36533 10.487 8.04875 10.487 7.85349 10.6823L7.23477 11.301C6.80777 11.728 6.6423 11.8903 6.48794 11.9951C5.81158 12.4546 4.95642 12.4636 4.32107 12.0464C4.17681 11.9516 4.02274 11.8012 3.61085 11.3894C3.19896 10.9775 3.0486 10.8234 2.95385 10.6791C2.53661 10.0438 2.54561 9.18863 3.00507 8.51227C3.10993 8.35791 3.27224 8.19244 3.69924 7.76544L4.31796 7.14672ZM9.62172 6.08558C9.81698 5.89032 9.81698 5.57373 9.62172 5.37847C9.42646 5.18321 9.10988 5.18321 8.91461 5.37847L5.37908 8.91401C5.18382 9.10927 5.18382 9.42585 5.37908 9.62111C5.57434 9.81637 5.89092 9.81637 6.08619 9.62111L9.62172 6.08558Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Links</button><button id="bNew">Nova partida</button></header>
+<header><h1 class="title"><u>Bingo</u> <u>musical</u> <u>2027</u></h1><button id="bMenu">Menú</button><button id="bLinks"><svg class="ic" aria-hidden="true" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M8.51194 3.00541C9.18829 2.54594 10.0435 2.53694 10.6788 2.95419C10.8231 3.04893 10.9771 3.1993 11.389 3.61119C11.8009 4.02307 11.9513 4.17714 12.046 4.32141C12.4633 4.95675 12.4543 5.81192 11.9948 6.48827C11.8899 6.64264 11.7276 6.80811 11.3006 7.23511L10.6819 7.85383C10.4867 8.04909 10.4867 8.36567 10.6819 8.56093C10.8772 8.7562 11.1938 8.7562 11.389 8.56093L12.0077 7.94221L12.0507 7.89929C12.4203 7.52976 12.6568 7.2933 12.822 7.0502C13.4972 6.05623 13.5321 4.76252 12.8819 3.77248C12.7233 3.53102 12.4922 3.30001 12.1408 2.94871L12.0961 2.90408L12.0515 2.85942C11.7002 2.508 11.4692 2.27689 11.2277 2.11832C10.2377 1.46813 8.94398 1.50299 7.95001 2.17822C7.70691 2.34336 7.47044 2.57991 7.1009 2.94955L7.058 2.99247L6.43928 3.61119C6.24401 3.80645 6.24401 4.12303 6.43928 4.31829C6.63454 4.51355 6.95112 4.51355 7.14638 4.31829L7.7651 3.69957C8.1921 3.27257 8.35757 3.11027 8.51194 3.00541ZM4.31796 7.14672C4.51322 6.95146 4.51322 6.63487 4.31796 6.43961C4.12269 6.24435 3.80611 6.24435 3.61085 6.43961L2.99213 7.05833L2.94922 7.10124C2.57957 7.47077 2.34303 7.70724 2.17788 7.95035C1.50265 8.94432 1.4678 10.238 2.11799 11.2281C2.27656 11.4695 2.50766 11.7005 2.8591 12.0518L2.90374 12.0965L2.94837 12.1411C3.29967 12.4925 3.53068 12.7237 3.77214 12.8822C4.76219 13.5324 6.05589 13.4976 7.04986 12.8223C7.29296 12.6572 7.52943 12.4206 7.89896 12.051L7.89897 12.051L7.94188 12.0081L8.5606 11.3894C8.75586 11.1941 8.75586 10.8775 8.5606 10.6823C8.36533 10.487 8.04875 10.487 7.85349 10.6823L7.23477 11.301C6.80777 11.728 6.6423 11.8903 6.48794 11.9951C5.81158 12.4546 4.95642 12.4636 4.32107 12.0464C4.17681 11.9516 4.02274 11.8012 3.61085 11.3894C3.19896 10.9775 3.0486 10.8234 2.95385 10.6791C2.53661 10.0438 2.54561 9.18863 3.00507 8.51227C3.10993 8.35791 3.27224 8.19244 3.69924 7.76544L4.31796 7.14672ZM9.62172 6.08558C9.81698 5.89032 9.81698 5.57373 9.62172 5.37847C9.42646 5.18321 9.10988 5.18321 8.91461 5.37847L5.37908 8.91401C5.18382 9.10927 5.18382 9.42585 5.37908 9.62111C5.57434 9.81637 5.89092 9.81637 6.08619 9.62111L9.62172 6.08558Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>Links</button><button id="bNew">Nova partida</button></header>
 <div id="cols">
 <section id="left">
  <div id="stage" class="hid">
@@ -92,7 +120,7 @@ dialog input{width:45%}
 <dialog id="dlg"><h2 id="dt"></h2><ul id="dl"></ul><p style="text-align:right;margin-top:12px"><button id="close">Tanca</button></p></dialog>
 <script>
 // [títol, artista, ID de YouTube]. Per canviar un vídeo, canvia l'ID.
-const S=[
+const BASE=[
 ["Tant de dia com de nit", "Alosa", "oDOild3sLkM"],
 ["Massa bé", "Doctor Prats", "o1G-nLjveww"],
 ["Mil ocells", "Txarango", "M_Cj1AG39Vw"],
@@ -144,15 +172,17 @@ const S=[
 ["Et prometo", "Ivan Herzog", "SybK5XhSuRI"],
 ["Que no s'acabi", "Figa Flawas", "FHIt66-BMrE"]
 ];
+let S=[];
 const $=i=>document.getElementById(i);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const save=()=>{try{localStorage.setItem('bingo',JSON.stringify({done,cur}))}catch{}};
-let {done,cur}=load('bingo',{done:[],cur:null}),mine=load('bingo-links',{}),player,ready=false;
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let done=[],cur=null,mine={},cfg=null,player,ready=false,linksKey='bingo-links';
+const save=()=>{cfg&&store('bingo',{done,cur,id:cfg.id})};
 const vid=i=>mine[i]??S[i][2];
 const COL=['crimson','orange','teal','blue','violet'].map(n=>`var(--${n}-9)`);
 const PLAY='<svg class="ic" aria-hidden="true" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M3.24182 2.32181C3.3919 2.23132 3.5784 2.22601 3.73338 2.30781L12.7334 7.05781C12.8974 7.14436 13 7.31457 13 7.5C13 7.68543 12.8974 7.85564 12.7334 7.94219L3.73338 12.6922C3.5784 12.774 3.3919 12.7687 3.24182 12.6782C3.09175 12.5877 3 12.4252 3 12.25V2.75C3 2.57476 3.09175 2.4123 3.24182 2.32181ZM4 3.57925V11.4207L11.4288 7.5L4 3.57925Z" fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"></path></svg>';
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,rel:0,fs:0,disablekb:1,iv_load_policy:3},
-events:{onReady:()=>{ready=true;const k=cur??done.at(-1);if(k!=null&&vid(k))player.cueVideoById(vid(k));render()},
+events:{onReady:()=>{ready=true;const k=S.length?cur??done.at(-1):null;if(k!=null&&vid(k))player.cueVideoById(vid(k));render()},
 onStateChange:e=>{$('box').classList.toggle('playing',e.data===1);if(e.data===1&&cur!=null)$('hint').textContent='Balleu i endevineu! (toca el disc per pausar)'},
 onError:()=>{$('hint').textContent='Aquest vídeo no es pot posar aquí. Prem «Canvia».'}}})};
 function play(){$('box').classList.remove('playing');
@@ -161,7 +191,7 @@ $('hint').textContent='Si no sona, toca el disc';if(ready)player.loadVideoById(v
 function draw(skip){stopFly();stopParty();$('stage').classList.remove('go');const left=S.map((_,i)=>i).filter(i=>!done.includes(i)&&i!==skip&&vid(i));
 if(!left.length){$('hint').textContent='No queden cançons!';$('next').textContent='Ja han sortit totes!';return}
 cur=left[Math.random()*left.length|0];save();render();play()}
-function ball(i,cls){const d=document.createElement('div');d.className='ball'+cls;d.style.setProperty('--c',COL[i/10|0]);d.innerHTML='<b>'+(i+1)+'</b>';return d}
+function ball(i,cls){const d=document.createElement('div');d.className='ball'+cls;d.style.setProperty('--c',COL[(i/10|0)%5]);d.innerHTML='<b>'+(i+1)+'</b>';return d}
 function render(){const hid=cur!=null,last=done.at(-1);
 $('stage').classList.toggle('hid',hid||!done.length);
 for(const k of ['reveal','swap'])$(k).hidden=!hid;$('next').hidden=hid;
@@ -169,7 +199,7 @@ $('next').innerHTML=PLAY+(done.length?'Següent cançó':'Primera cançó');
 $('board').replaceChildren(...S.map((_,i)=>ball(i,done.includes(i)?' lit':'')));
 $('count').textContent='Boles: '+done.length;
 if(!ready&&hid)$('hint').textContent='Carregant YouTube…';
-if(!hid&&done.length){$('hero').style.setProperty('--c',COL[last/10|0]);$('num').textContent=last+1;$('name').textContent=S[last][0];$('artist').textContent=S[last][1];$('hint').textContent=''}
+if(!hid&&done.length){$('hero').style.setProperty('--c',COL[(last/10|0)%5]);$('num').textContent=last+1;$('name').textContent=S[last][0];$('artist').textContent=S[last][1];$('hint').textContent=''}
 else if(!hid)$('hint').textContent='Repartiu els cartrons i a ballar!'}
 /* Celebracions a l'atzar */
 let fxState=null,fxSkip=false;
@@ -337,8 +367,8 @@ cava(){const W=innerWidth,H=innerHeight,u=Math.min(H,W*.8)/400,G=H*1.5,
     c.save();c.translate(k.x,k.y);c.rotate(k.a);cork(c,u);c.restore()}}})}
 };
 /* només algunes cançons tenen celebració (una de cada 2 a 4); la roda sencera abans de repetir */
-function confetti(){const K=Object.keys(PARTY);let st;try{st=JSON.parse(localStorage.getItem('bingo-fx'))}catch{}
- st=st||fxState||{wait:1+(Math.random()*2|0),bag:[],last:null};fxState=st;
+function confetti(){const K=cfg?cfg.fx.filter(k=>PARTY[k]):[];if(!K.length)return;let st;try{st=JSON.parse(localStorage.getItem('bingo-fx'))}catch{}
+ st=(st&&st.sel===''+K?st:null)||(fxState&&fxState.sel===''+K?fxState:null)||{wait:1+(Math.random()*2|0),bag:[],last:null,sel:''+K};fxState=st;
  st.wait--;const go=st.wait<=0&&!fxSkip;
  if(go){if(!st.bag.length){st.bag=[...K].sort(()=>Math.random()-.5);if(st.bag[st.bag.length-1]===st.last)st.bag.unshift(st.bag.pop())}
   st.last=st.bag.pop();st.wait=2+(Math.random()*3|0)}
@@ -393,16 +423,80 @@ stopFly();stopParty();clearTimeout(armed);armed=0;b.textContent='Nova partida';d
 function open(title,items){$('dt').textContent=title;$('dl').replaceChildren(...items);$('dlg').showModal()}
 function row(i,extra){const li=document.createElement('li'),s=document.createElement('span');s.textContent=(i+1)+'. '+S[i][0]+(S[i][1]?' · '+S[i][1]:'');li.append(s);if(extra)li.append(extra);return li}
 $('bLinks').onclick=()=>open('Links de YouTube (els buits falten)',S.map((_,i)=>i).sort((a,b)=>!!vid(a)-!!vid(b)).map(i=>{const n=document.createElement('input');n.placeholder='Enganxa el link';n.value=vid(i)?'https://youtu.be/'+vid(i):'';
-n.onchange=()=>{const v=n.value.trim(),m=v.match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);if(m)mine[i]=m[1];else if(!v)mine[i]='';else{n.value='';n.placeholder='Link no vàlid';return}try{localStorage.setItem('bingo-links',JSON.stringify(mine))}catch{}};return row(i,n)}));
+n.onchange=()=>{const v=n.value.trim(),m=v.match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/);if(m)mine[i]=m[1];else if(!v)mine[i]='';else{n.value='';n.placeholder='Link no vàlid';return}store(linksKey,mine)};return row(i,n)}));
 $('close').onclick=()=>$('dlg').close();
-// Porta d'entrada: es guarda l'empremta, no la contrasenya.
+// Pantalla d'inici. El bingo amb codi es guarda per l'empremta del codi, no pel codi.
 const HASH='f88afecad73370a139485137e9300d6486a616e403c911ade73fa0128b5297cf';
-const unlock=()=>{$('gate').remove();$('app').inert=false};
-try{if(localStorage.getItem('bingo-ok')===HASH)unlock()}catch{}
-$('gate')&&($('gate').onsubmit=async e=>{e.preventDefault();const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pw').value));
-if([...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('')!==HASH){$('err').textContent='Contrasenya incorrecta';$('pw').value='';return}
-try{localStorage.setItem('bingo-ok',HASH)}catch{}unlock()});
-render();
+const CODES={[HASH]:BASE};
+const FX={confeti:'Confeti i aspirador',serpentines:'Serpentines',globus:'Globus',focs:'Focs artificials',notes:'Notes musicals',cava:'Cava'};
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const F=$('form'),val=n=>F.querySelector(`[name=${n}]:checked`).value;
+let xls=load('bingo-excel',null),pending=null;
+for(const [k,t] of Object.entries(FX)){const l=document.createElement('label');l.innerHTML=`<input type="checkbox" name="fx" value="${k}" checked>${t}`;$('fxs').append(l)}
+const fname=()=>{if(xls)$('fname').textContent=`${xls.name} · ${xls.songs.length} cançons (toca per canviar)`};
+function buttons(){const p=pending;$('start').hidden=!!p;$('keep').hidden=$('fresh').hidden=!p;if(p)$('keep').textContent=`Continua (${p.done} boles)`}
+function reset(){pending=null;$('err').textContent='';buttons();$('byCode').hidden=val('src')!=='codi';$('byXls').hidden=val('src')!=='excel'}
+F.addEventListener('change',e=>{if(e.target.id!=='file')reset()});$('pw').oninput=reset;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;reset();try{const songs=await readSongs(f);xls={name:f.name,songs};store('bingo-excel',xls);fname();
+ const bad=songs.map((x,i)=>x[2]?0:i+1).filter(Boolean);if(bad.length)$('err').textContent=`${bad.length} sense link vàlid (núm. ${bad.slice(0,12).join(', ')}${bad.length>12?'…':''}). Els pots posar després a «Links».`}
+ catch(x){xls=null;$('fname').textContent='Tria un fitxer .xlsx o .csv';$('err').textContent=x.message}e.target.value=''};
+async function songsFor(c){if(c.type==='excel')return xls&&c.id===await idOf(xls.songs,c.n)?xls.songs:null;return CODES[c.code]}
+const idOf=async(songs,n)=>'x'+(await sha(JSON.stringify(songs.slice(0,n)))).slice(0,16);
+function start(c,songs,keep){stopFly();stopParty();player&&player.stopVideo&&player.stopVideo();
+ cfg=c;S=songs.slice(0,c.n);linksKey=c.type==='excel'?'bingo-links-'+c.id:'bingo-links';mine=load(linksKey,{});
+ const g=load('bingo',null);if(keep&&g&&(g.id||HASH)===c.id){done=g.done.filter(i=>i<S.length);cur=g.cur<S.length?g.cur:null}else{done=[];cur=null}
+ save();store('bingo-cfg',c);pending=null;buttons();$('setup').hidden=true;$('app').inert=false;
+ $('app').classList.toggle('n100',c.n===100);$('board').classList.toggle('c100',c.n===100);$('stage').classList.remove('go');
+ render();const k=cur??done.at(-1);if(ready&&k!=null&&vid(k))player.cueVideoById(vid(k))}
+F.onsubmit=async e=>{e.preventDefault();reset();const n=+val('n'),fx=[...F.querySelectorAll('[name=fx]:checked')].map(x=>x.value),err=t=>$('err').textContent=t;let c,songs;
+ if(val('src')==='codi'){const h=await sha($('pw').value.trim());songs=CODES[h];if(!songs)return err('Codi incorrecte');
+  if(songs.length<n)return err(`Aquest codi és d'un bingo de ${songs.length} cançons. Per fer-ne ${n}, importa un Excel.`);c={type:'codi',code:h,id:h,n,fx}}
+ else{if(!xls)return err('Primer tria un fitxer');songs=xls.songs;if(songs.length<n)return err(`L'Excel té ${songs.length} cançons i en calen ${n}.`);c={type:'excel',id:await idOf(songs,n),n,fx}}
+ const g=load('bingo',null);if(g&&(g.id||HASH)===c.id&&(g.done.length||g.cur!=null)){pending={c,songs,done:g.done.length};buttons();return}
+ start(c,songs,false)};
+$('keep').onclick=()=>start(pending.c,pending.songs,true);
+$('fresh').onclick=()=>start(pending.c,pending.songs,false);
+$('bMenu').onclick=()=>{stopFly();stopParty();player&&player.pauseVideo&&player.pauseVideo();$('pw').value='';reset();fname();$('back').hidden=false;$('setup').hidden=false;$('app').inert=true};
+$('back').onclick=()=>{$('setup').hidden=true;$('app').inert=false};
+/* Lectura de l'Excel (.xlsx és un zip amb XML) o d'un .csv, sense llibreries */
+async function xlsxRows(buf){const d=new DataView(buf),u=new Uint8Array(buf),txt=new TextDecoder(),files={};
+ let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('El fitxer no és un .xlsx vàlid');
+ for(let k=d.getUint16(e+10,true),p=d.getUint32(e+16,true);k>0;k--){const m=d.getUint16(p+10,true),size=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),off=d.getUint32(p+42,true),
+  at=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true);files[txt.decode(u.subarray(p+46,p+46+nl))]={m,data:u.subarray(at,at+size)};p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+ const xml=async n=>{const f=files[n];if(!f)return null;const t=f.m?await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():txt.decode(f.data);return new DOMParser().parseFromString(t,'application/xml')};
+ const all=(x,t)=>x?[...x.getElementsByTagNameNS('*',t)]:[],rid=x=>x.getAttribute('r:id')||x.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+ const rels=async n=>Object.fromEntries(all(await xml(n),'Relationship').map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]));
+ const text=x=>all(x,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+ const first=all(await xml('xl/workbook.xml'),'sheet')[0],wr=await rels('xl/_rels/workbook.xml.rels'),
+  target=(first&&wr[rid(first)]||'worksheets/sheet1.xml').replace(/^\/?(xl\/)?/,''),path='xl/'+target,sheet=await xml(path);
+ if(!sheet)throw Error('No trobo cap full a l’Excel');
+ const sst=all(await xml('xl/sharedStrings.xml'),'si').map(text),sr=await rels(path.replace(/([^/]+)$/,'_rels/$1.rels')),links={};
+ for(const h of all(sheet,'hyperlink'))links[h.getAttribute('ref').split(':')[0]]=sr[rid(h)];
+ return all(sheet,'row').map(row=>{const out=[];all(row,'c').forEach((c,i)=>{const ref=c.getAttribute('r'),col=ref?[...ref.match(/^[A-Z]+/)[0]].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1:i,
+   t=c.getAttribute('t'),v=all(c,'v')[0]?.textContent??'',f=all(c,'f')[0]?.textContent||'';
+   out[col]={v:(t==='s'?sst[+v]:t==='inlineStr'?text(c):v)||'',url:links[ref]||f.match(/HYPERLINK\("([^"]+)"/i)?.[1]||''}});return out})}
+function csvRows(buf){let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf)}
+ const head=t.split('\n')[0],sep=[';','\t',','].find(x=>head.includes(x))||';',rows=[[]];let cell='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}
+  else if(ch==='"'&&!cell)q=true;else if(ch===sep){rows.at(-1).push({v:cell,url:''});cell=''}else if(ch==='\n'){rows.at(-1).push({v:cell,url:''});rows.push([]);cell=''}else if(ch!=='\r')cell+=ch}
+ rows.at(-1).push({v:cell,url:''});return rows}
+const ytid=c=>((c?.url||'')+' '+(c?.v||'')).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)?.[1]||'';
+async function readSongs(file){if(!/\.(xlsx|csv)$/i.test(file.name))throw Error('Desa el fitxer com a .xlsx o .csv');
+ const buf=await file.arrayBuffer(),rows=(/csv$/i.test(file.name)?csvRows(buf):await xlsxRows(buf)).filter(r=>r.some(c=>c&&c.v.trim()));
+ if(!rows.length)throw Error('El fitxer és buit');
+ const cols=[...Array(Math.max(...rows.map(r=>r.length))).keys()],low=c=>(c?.v||'').toLowerCase();let T=-1,A=-1,L=-1,from=0;
+ const h=rows.findIndex((r,i)=>i<5&&!r.some(ytid)&&r.filter(c=>c&&c.v.length<30&&/link|youtube|url|enlla|v[ií]deo|can[cç]|t[ií]tol|nom|artista|grup|song|title/.test(low(c))).length>1);
+ if(h>=0){const H=rows[h],find=(re,not=[])=>cols.find(i=>!not.includes(i)&&re.test(low(H[i])))??-1;from=h+1;
+  L=find(/link|youtube|url|enlla|v[ií]deo/);A=find(/artista|autor|grup|int[eè]rpret|cantant/,[L]);T=find(/can[cç]|t[ií]tol|nom|song|title|tema/,[L,A])}
+ const data=rows.slice(from);
+ if(L<0)L=cols.find(i=>data.some(r=>ytid(r[i])))??-1;
+ const free=cols.filter(i=>i!==L&&i!==A&&i!==T&&data.some(r=>{const v=(r[i]?.v||'').trim();return v&&!/^\d+[.)]?$/.test(v)}));
+ if(T<0)T=free.shift()??-1;if(A<0)A=free.shift()??-1;
+ if(T<0)throw Error('No trobo la columna amb el nom de la cançó');
+ const out=data.map(r=>[(r[T]?.v||'').trim(),(r[A]?.v||'').trim(),ytid(r[L])]).filter(x=>x[0]);
+ if(!out.length)throw Error('No he trobat cap cançó');return out}
+// En recarregar, torna directament a la partida.
+(async()=>{const c=load('bingo-cfg',null),songs=c&&await songsFor(c);if(songs)start(c,songs,true);else{fname();render()}})();
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
 </body></html>
